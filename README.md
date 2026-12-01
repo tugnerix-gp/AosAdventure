@@ -1,4 +1,4 @@
-![AosAdventure_Logo](AosAdventure_Logo_128.png)
+![AosAdventure_Logo](doc/AosAdventure_Logo_128.png)
 
 **AosAdventure** beinhaltet Sketches und Libraries für Arduino, die zusammen mit Drittanbieter-Bibliotheken (3rd-Party Libraries) und Board-Packages eine einheitliche Basisfunktionalität (OS) für verschiedene Mikrocontroller-Boards bereitstellen.
 
