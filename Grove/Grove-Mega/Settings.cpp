@@ -1,0 +1,274 @@
+/*
+ * Settings.cpp
+ *
+ *  Created on: 20.10.2022
+ *      Author: maik
+ */
+
+//#define DEBUG
+
+#include <avr/wdt.h>
+#include <EEPROM.h>
+#include <ArduinoJson.h>
+#include <CRC.h>
+#include "Modules.h"
+
+#define JSON_DOC_SIZE 500
+
+Settings settings;
+
+void Settings::setup()
+{
+    if (false == read()){
+        set_default();
+        LOGP_LN("Use default Set.");
+        // do not write as write  overrides also the set.jsn file!
+        // instead try to read set.jsn file!
+        // you have to save settings manually!
+    }
+#ifdef DEBUG_PRINT
+    print();
+#endif    
+    if (!sd_read()) {
+        sd_write();
+    }
+#ifdef DEBUG_VERSION
+    print();
+#endif
+    LOGP("FREE EEPROM: ");
+    LOGP_VAR_LN(free_settings_mem);
+}
+
+void Settings::print()
+{
+    basic_net.print(&Serial);
+    clients_net.print(&Serial);
+    app.print(&Serial);
+}
+
+
+void Settings::set_default()
+{
+    basic_net.set_default();
+    clients_net.set_default();
+    app.set_default();
+}
+
+
+int Settings::read_basic_net(int addr)
+{
+    struct basic_net data;
+    EEPROM.get(addr, data);
+    addr += sizeof(data);
+    basic_net.read(&data);
+    return addr;
+}
+
+int Settings::read_clients_net(int addr)
+{
+    struct clients_net data;
+    EEPROM.get(addr, data);
+    addr += sizeof(data);
+    clients_net.read(&data);
+    return addr;
+}
+
+int Settings::read_app(int addr)
+{
+    struct app_settings data;
+    EEPROM.get(addr, data);
+    addr += sizeof(data);
+    app.read(&data);
+    return addr;
+}
+
+bool Settings::read()
+{
+    int addr = 0;
+    unsigned long c;
+    addr = read_basic_net(addr);
+    addr = read_clients_net(addr);
+    addr = read_app(addr);
+    EEPROM.get(addr, c);
+    if (c != crc.eeprom(0, addr)) {
+        goto error;
+    }
+    addr += sizeof(c);
+    free_settings_mem = SETTING_SIZE - addr;
+    LOGP_LN("EEPROM Set. read CRC ok");
+    return true;
+error:
+    LOGP_LN("E: EEPROM Set. read CRC wrong");
+    return false;
+}
+
+
+int Settings::write_basic_net(int addr)
+{
+    struct basic_net data;
+    basic_net.write(&data);
+    EEPROM.put(addr, data);
+    addr += sizeof(data);
+    return addr;
+}
+
+int Settings::write_clients_net(int addr)
+{
+    struct clients_net data;
+    clients_net.write(&data);
+    EEPROM.put(addr, data);
+    addr += sizeof(data);
+    return addr;
+}
+
+int Settings::write_app(int addr)
+{
+    struct app_settings data;
+    app.write(&data);
+    EEPROM.put(addr, data);
+    addr += sizeof(data);
+    return addr;
+}
+
+void Settings::write()
+{
+    int addr = 0;
+    addr = write_basic_net(addr);
+    addr = write_clients_net(addr);
+    addr = write_app(addr);
+    unsigned long c = crc.eeprom(0, addr);
+    EEPROM.put(addr, c);
+    addr += sizeof(c);
+    free_settings_mem = SETTING_SIZE - addr;
+    sd_write();
+    LOGP_LN("EEPROM Set written");
+}
+
+
+
+bool Settings::sd_write()
+{
+    file_t file;
+
+    if (!sdcard.mounted) return false;
+
+    // open or create file - truncate existing file.
+    if (!file.open("set.jsn", O_WRONLY | O_CREAT | O_TRUNC)) {
+        ERROR(E_NUM_OPEN);
+        LOGP_LN("SD settings write: fail");
+        return false;
+    }
+
+    toJson(file);
+
+    file.close();
+    LOGP_LN("SD settings write: ok");
+    return true;
+}
+
+bool Settings::sd_read()
+{
+    file_t file;
+
+    if (!sdcard.mounted) goto error1;
+
+    // open file.
+    if (!file.open("set.jsn", O_RDONLY)) {
+        ERROR(E_NUM_OPEN);
+        goto error1;
+    }
+
+    if (!fromJson(file)) {
+        goto error2;
+    }
+
+    file.close();
+    LOGP_LN("SD settings read: ok");
+    return true;
+
+error2:
+    file.close();
+error1:
+    LOGP_LN("SD settings read: fail");
+    return false;
+}
+
+
+void Settings::toJson(Print& print)
+{
+    // Allocate a temporary JsonDocument
+    // Don't forget to change the capacity to match your requirements.
+    // Use https://arduinojson.org/assistant to compute the capacity.
+
+    //StaticJsonDocument<JSON_DOC_SIZE> doc;
+    DynamicJsonDocument doc(JSON_DOC_SIZE);
+    
+    JsonObject root = doc.to<JsonObject>(); // here you have to use doc.to!!!
+
+    basic_net.toJson(root);
+    //clients_net.toJson(root);
+    //app.toJson(root);
+
+    // Serialize JSON to buf
+    int len =  serializeJsonPretty(doc, print);
+    LOGP("JSON ser. ");
+    LOGP_VAR_LN(len);
+}
+
+
+bool Settings::fromJson(Stream& input)
+{
+    // Allocate the JSON document
+    //
+    // Inside the brackets, 200 is the capacity of the memory pool in bytes.
+    // Don't forget to change this value to match your JSON document.
+    // Use https://arduinojson.org/v6/assistant to compute the capacity.
+
+    //StaticJsonDocument <JSON_DOC_SIZE> doc;
+
+    // StaticJsonDocument<N> allocates memory on the stack, it can be
+    // replaced by DynamicJsonDocument which allocates in the heap.
+    //
+
+    DynamicJsonDocument doc(JSON_DOC_SIZE);
+
+    // JSON input string.
+    //
+    // Using a char[], as shown here, enables the "zero-copy" mode. This mode uses
+    // the minimal amount of memory because the JsonDocument stores pointers to
+    // the input buffer.
+    // If you use another type of input, ArduinoJson must copy the strings from
+    // the input to the JsonDocument, so you need to increase the capacity of the
+    // JsonDocument.
+    //char json[] =
+    //    "{\"mod\":\"meter\",\"func\":\"temp\",\"val\":-13}";
+
+    // Deserialize the JSON document
+    DeserializationError error = deserializeJson(doc, input);
+
+    // Test if parsing succeeds.
+    if (error) {
+        LOGP("JSON E: ");
+        LOGP_VAR_LN(error.f_str());
+        ERROR(E_NUM_DESERIALIZE);
+        return false;
+    }
+
+    JsonObject root = doc.as<JsonObject>(); // here you have to use doc.as!!!
+    basic_net.fromJson(root);
+    //clients_net.fromJson(root);
+    //app.fromJson(root);
+    return true;
+}
+
+
+
+void Settings::eeprom_clear()
+{
+    LOGP("Clear EEPROM ... ");
+    for (unsigned int i = 0 ; i < EEPROM.length() ; i++) {
+        EEPROM.write(i, 0);
+        WDT_TRIGGER();
+    }
+    LOGP_LN("done!");
+}

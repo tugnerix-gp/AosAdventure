@@ -1,0 +1,64 @@
+//#define DEBUG
+
+#include <avr/wdt.h>
+#include "Application.h"
+#include "Error.h"
+
+Error error;
+
+/*
+ * abort() und exit() sperren Interrupts und verbleiben in einer Endlosschleife 
+ * im Release Code wird durch den WDT ein Reset ausgeführt!
+ * im Debug Code muss für einen Reset die reset() funktion aufgerufen werden 
+ */
+
+
+static void (*reset_vector)(void) = 0;    // declare reset fuction at address 0
+
+
+void
+Error::error(int num)
+{
+    LOGP("ERR ");
+    LOGP_VAR_LN(num);
+}
+
+/* RELEASE mode: WDT will reset the board
+ * DEBUG mode: stay in an endless loop
+ */
+void Error::fatal(int num)
+{
+    WDT_TRIGGER();
+    LOGP("PANIK ");
+    LOGP_VAR_LN(num);
+    // give time to write log
+    delay(1000);
+    // Interrupts disabled
+    abort(); // endless looop
+}
+
+/* RELEASE mode: WDT will reset the board
+ * DEBUG mode: do hard reset
+ */
+void Error::reset()
+{
+    WDT_TRIGGER();
+    LOGP_LN("RESET");
+    // give time to write log
+    delay(1000);
+#ifdef DEBUG_VERSION
+    // Interrupts disabled
+    noInterrupts();
+    reset_vector();
+#else
+    // Interrupts disabled
+    exit(0);   // endless loop                 
+#endif
+}
+
+void Error::wdt_trigger()
+{
+#if !defined DEBUG_VERSION
+    wdt_reset();
+#endif
+}

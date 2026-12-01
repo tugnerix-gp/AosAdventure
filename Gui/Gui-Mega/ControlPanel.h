@@ -1,0 +1,47 @@
+
+#ifndef CONTROLPANAL_H_
+#define CONTROLPANAL_H_
+
+#include <Task.h>
+#include "Application.h"
+
+#define D_FLAG_RUN_STATE 0
+#define D_FLAG_ERROR_STATE    1
+#define D_FLAG_ERROR_BLINK    2
+#define D_FLAG_OK_STATE    3
+#define D_FLAG_OK_BLINK    4
+
+class ControlPanel : public Task
+{
+  private:
+
+    const int run_LED = RUN_LED_PIN;
+    const int error_LED = ERROR_LED_PIN;
+    const int ok_LED = OK_LED_PIN;
+
+    // turn the run, error, ok LED on
+    uint8_t dflags = 0;
+
+    void run();
+
+
+  public:
+
+    ControlPanel();
+    void setup();
+    int freeRam();
+
+    void error_on();
+    void error_off();
+    void error_blink();
+
+    void ok_on();
+    void ok_off();
+    void ok_blink();
+
+};
+
+extern ControlPanel panel;
+
+
+#endif

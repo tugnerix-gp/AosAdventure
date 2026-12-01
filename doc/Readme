@@ -1,0 +1,412 @@
+| README
+|_______
+
+
+| AosAdventure
+|____________
+
+AosAdventure beinhaltet Sketches und Libraries für Arduino die zusammen mit anderen 3rd-Party Libraries und Board Packages
+eine Basisfunktionalität (OS) für verschiedene Boards bereitstellen.
+
+Die Basisfunktionalität beinhaltet:
+===================================
+
+1.) Einen Commandline Interpreter (Shell)
+----------------------------------------
+
+basierend auf der SimpleSerialShell Library.
+Dieser kann entweder über RS232 oder Telnet verwendet werden und ermöglicht eine einfache Interaktion mit dem Sketch.
+
+2.) Einen SD Karten Zugriff
+---------------------------
+
+Als Filesystem wird die SdFat Library verwendet.
+
+3) Einstellungen
+----------------
+
+werden auf der SD Karte als Json Textfile (ArduinoJson Library) abgespeichert.
+Zusätzlich werden die Einstellungen im internen Eeprom abgespeichert.
+
+4.) Syslog
+----------
+
+wird zu Debug Zwecken auf die SD Karte geschrieben.
+
+5.) Netzwerk Funktionalität:
+----------------------------
+
+Telnet, NTPClient, Webserver, MQTT Client (PubSub Client Library).
+Der Webserver zeigt Systeminformationen und Netzwerkeinstellungen an.
+
+6.) GUI Library für TFT Displays
+--------------------------------
+
+Zusätzlich gibt es fertige Anwendungen:
+=======================================
+
+1)  Linienfolger Roboter
+2)  LED Neopixel Matrix Display
+3)  Wetterstation.
+4)  Zufallszahlen Generator
+
+
+
+| Verzeichnisstruktur:
+|_____________________
+
+AosAdventure
+ |- Default         Basis Sketch
+     |- APP_Due     für Arduino Due: SD Card, Ethernet
+     |- APP_ESP     für ESP8266 (NodeMCU): SD Card, Wifi 
+     |- APP_ESP32   für alle ESP32 (ESP32 DevModule, ...): SD Card, Wifi
+     |- APP_Maple   für Maple Boards, veraltet, wird durch APP_STM32 ersetzt.
+     |- APP_Mega    für Arduino Mega 2560: SD Card, Ethernet
+     |- APP_R4      für Arduino UNO R4 Wifi (sollte nach APP_R4_W umbenannt werden): SD Card, Wifi
+     |- APP_R4_MIN  für Arduino UNO R4 Minima: SD Card, Ethernet
+     |- APP_RP2040  für RaspberryPi Pico 2040: SD Card, Ethernet
+     |- APP_RP2040_W  für RaspberryPi Pico 2040 W: SD Card, Wifi
+     |- APP_STM32   für STM32 Boards wie Bluepill, Blackpill, Discovery: SD Card, Ethernet
+     |- APP_Uno     für Arduino Uno: nur Seriell Shell: Ethernet, SD Card und TFT machen mit Uno, Nano,
+                    wegen Resourcenmangel keinen Sinn.
+ |- doc             Dokumentation
+ |- Grove           Olivenhain Sketch, ein Sammelsurium von Sensoren, Aktoren für Arduino Mega 2560
+ |- Gui             Basis Sketch mit GUI
+     |- Gui-Due     für Arduino Due: TFT Shild
+     |- Gui-Mega    für Arduino Mega 2560: TFT Shild
+     |- Gui-R4      für Arduino UNO R4: TFT Shild
+     |- Gui-Uno     für Arduino Uno: TFT Shild: nur minimal möglich!
+
+ |- GuiLV           GUI Sketch mit LV Grafic Library, braucht viel RAM, Flash
+     |- GuiLV-Due   für Arduino Due: TFT Shild
+ |- install         Installations Skripte
+     |- create_library_symlinks.sh     erzeugt symbolische Links im Arduino/libraries Ordner
+     |- create_library_junctions.bat   für Windows (ungetestet da kein Windows Rechner)
+ |- Kermit          Wetter Station Sketch
+     |- Kermit-A-ESP   für ESP8266 mit Uno als Sensor Board: Anbindung Software Serielle, sollte nicht verwendet werden!
+     |- Kermit-A-Uno   Uno Sensor Board für ESP8266
+     |- Kermit-Mega    für Arduino Mega 2560
+     |- MaikAP-Kermit  Library
+     |- MaikAP-Kermit-Sensor  Library für Sensorboard
+ |- Lalinea          Linien Folger Roboter Sketch
+     |- Lalinea-A-ESP  Wifi Verbindung für Arduino Mega
+     |- Lalinea-A-Mega für Arduino Mega 2560 mit Makeblock
+     |- LalineaLC-Uno  LowCost Plastik Variante (kein Makeblock)  für Arduino Uno
+     |- Lalinea-Uno    für Arduino Uno mit Makeblock, kein Wifi, keine SD Karte
+     |- MaikAP-Laline  Library
+ |- MaikOS           Libraries für Betriebsystem Funktionen
+     |- MaikBS-ARM   Board Support Library für Arduino SAM Boards (sam: Arduino Due)
+     |- MaikBS-AVR   Board Support Library für Arduino AVR Boards (avr: Arduino Uno, Mega 2560)
+     |- MaikBS-ESP   Board Support Library für esp8266 (NodeMCU Modul 12 E)
+     |- MaikBS-ESP32 Board Support Library für esp32 (Esp32 DevModule)
+     |- MaikBS-Maple sollte durch MaikBS-STM32 ersetzt werden
+     |- MaikBS-R4    Board Support Library für Arduino UNO R4 Boards
+     |- MaikBS-RP2040  Board Support Library für RspberryPi Pico Boards
+     |- MaikBS-STM32   Board Support Library für STM32 MCU based Boards
+     |- MaikOS       Library für allgemeine Funktionen
+        |-Options.h  Optionen die der User einstellen muss! Hier muss die verwendete App ausgewählt werden!
+     |- MaikOS-BENCHMARK  Library für Benchmark Funktionen
+     |- MaikOS-CLI   Library für Command Line Interpreter
+     |- MaikOS-GUI   Library für Grafisches User Interface
+     |- MaikOS-HCOM  Library für Software Serielle Kommunikation, sollte nicht verwendet werden!
+     |- MaikOS-NET   Library für Netzwerk Funktionen
+     |- MaikOS-SD    Library für SD Karten Funktionen (verwendet SdFat)
+     |- MaikOS-WIFI  Library für Wifi Funktionen
+ |- Rant             Zufallszahlen Generator Sketch
+     |- Rant-Mega    für Arduino Mega 2560
+ |- Robbi            Schrittmotoren Roboter Sketch, in Arbeit wenn mal Zeit ist
+     |- MaikAP-Robbi Library
+     |- Robbi-A-Arm-Uno      Roboterarm
+     |- Robbi-A-Drive-Uno    Kettenantrieb
+     |- Robbi-A-ESP32        Wifi, Applikation
+     |- RobbiLC-Uno    Low Cost Roboter mit Plastikarm und billigen RC Servo Motoren
+ |- Rudolf           LED Neopixel Matrix Display Sketch
+     |- images       Bilder die am Display angezeigt werden
+     |- MaikAP-Rudolf   Library
+     |- Rudolf-ESP   für ESP8266
+     |- Rudolf-Mega  für Arduino Mega 2560
+-------
+
+
+| Installation:
+|______________
+
+
+1) AosAdventure im Arduino Ordner (Sketch Ordner) auschecken:
+-------------------------------------------------------------
+
+cd ~/Arduino
+git clone https://github.com/tugnerix-gp/AosAdventure.git
+
+Dadurch kann mit:
+
+ArduinoIDE->File->Sketchbook->AosAdventure->...
+
+der gewünschte Sketch aufgemacht werden.
+
+
+2) AosAdventure Libraries installieren :
+----------------------------------------
+
+Mit AosAdventure/install/create_library_symlinks.sh werden die Symlinks im Arduino/libraries Ordner auf die Libraries im
+AosAdventure/.. Ordner angelegt. Dadurch müssen die AosAdventure Libraries nicht in den Arduino/libraries Ordner kopiert werden.
+
+
+3) Benötigte Board Packages installieren:
+-----------------------------------------
+
+Zuerst die URLs hinzufügen:
+
+ArduinoIDE->File->Preferences->Additional Board Manager URLs:
+
+https://arduino.esp8266.com/stable/package_esp8266com_index.json
+https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+https://espressif.github.io/arduino-esp32/package_esp32_index.json
+https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json
+
+(* Werden nicht benötigt:
+http://dan.drown.org/stm32duino/package_STM32duino_index.json
+https://mcudude.github.io/MightyCore/package_MCUdude_MightyCore_index.json
+https://github.com/chipKIT32/chipKIT-core/raw/master/package_chipkit_index.json
+*)
+
+
+Nun die benötigten Board Packages installieren:
+
+ArduinoIDE->BOARDS MANAGER (auf der linken Seite, zweites Symbol von oben):
+
+Arduino AVR Boards 1.8.8                            (Arduino Uno, Arduino Mega 2560, ..)
+Arduino UNO R4 Boards 1.6.0                         (Arduino UNO R4 Minima, Arduino UNO R4 Wifi)
+Arduino SAM Boards 1.6.12                           (Arduino Due (SAM ARM Cortex))
+esp32 by Espressif 4.0.0                            (ESP32 Boards)
+esp8266 by ESP8266 Community 3.1.2                  (ESP8266 Noards)
+Raspberry Pi Pico/RP2040/RP2350 6.4.0               (Raspberry Pi Pico Boards)
+STM32 MCU based boards by STMicroelectronics 3.1.0  (STM32 Arm Cortex Boards)  
+
+
+4) Benötigte 3rd-Party Libraries Installieren:
+-------------------------------------------
+
+ArduinoIDE->LIBRARY MANAGER (auf der linken Seite, drittes Symbol von oben):
+
+
+Für APP_Uno benötigt man nur:
+
+Timezone   1.3.2
+Time       1.6.1 (wird automatisch mitinstalliert)
+(SimpleSerialShell  1.0.0 wurde in AosAdventure integriert.
+ Es sind nur zwei Files und so ist kein Patch notwendig und die Lib wird anscheinend auch nicht weiterentwickelt.)
+
+Für alle anderen Default Apps sind zusätzlich notwendig:
+
+SdFat 2.3.0
+PubSubClient 2.8
+ArduinoJson 6.21.6 (nicht die 7.x Version)
+Ethernet 2.0.2
+EthernetENC 2.0.5 (nur wer das ENC Ethernet Modul verwendet. Nicht empfohlen, besser Wiznet W5500 Modul verwenden)
+(NTPClient 3.2.1 wurde in AosAdventure integriert. 
+ Es sind nur zwei Files und so ist kein Patch notwendig.)
+
+Für die Basis GUI Apps benötigt man zusätzlich:
+
+Adafruit_GFX 2.0.0
+Adafruit_BusIO 1.17.4
+Adafruit_TouchScreen 1.1.6
+MCUFRIEND_kbv 3.0.0
+
+
+5) SdFat 2.3.0 Library anpassen.
+=================================
+
+
+5.1) SPI_DRIVER_SELECT 0 auf 1 stellen:
+---------------------------------------
+
+Da auch die SD Karte verwendet wird muss der standard library SPI Driver verwendet werden.
+
+Arduino/libraries/SdFat/src/SdFatConfig.h:
+<------------------------------------------------------------------------------
+// Driver options
+/**
+ * If the symbol SPI_DRIVER_SELECT is:
+ *
+ * 0 - An optimized custom SPI driver is used if it exists
+ *     else the standard library driver is used.
+ *
+ * 1 - The standard library driver is always used.
+ *
+ * 2 - An external SPI driver of SoftSpiDriver template class is always used.
+ *
+ * 3 - An external SPI driver derived from SdSpiBaseClass is always used.
+ */
+#ifndef SPI_DRIVER_SELECT
+#define SPI_DRIVER_SELECT 1
+#endif  // SPI_DRIVER_SELECT
+------------------------------------------------------------------------------>
+
+
+5.2) für esp32 muss #define HAS_INCLUDE_FS_H auskommentiert werden:
+-------------------------------------------------------------------
+
+Arduino/libraries/SdFat/src/SdFat.h:
+<------------------------------------------------------------------------------
+// Only define File if FS.h is not included.
+// Line with test for __has_include must not have operators or parentheses.
+#if defined __has_include
+#if __has_include(<FS.h>)
+//#define HAS_INCLUDE_FS_H
+#endif  // __has_include(<FS.h>)
+#endif  // defined __has_include
+#ifndef HAS_INCLUDE_FS_H
+------------------------------------------------------------------------------>
+
+
+5.3) für esp8266 muss SdFat.h in ESP8266SdFat.h umbenannt werden:
+------------------------------------------------------------------
+
+ESP8266 Board Package bringt seine eigene SdFat Installation mit.
+Damit nicht die Standart SdFat Library genommen wird muss SdFat.h in ESP8266SdFat.h umbenannt werden:
+
+~/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/libraries/ESP8266SdFat/src/SdFat.h
+in 
+~/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/libraries/ESP8266SdFat/src/ESP8266SdFat.h
+umbenennen!
+
+In ~/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/libraries/ESP8266SdFat/src/SdFatConfig.h
+
+wird standardmäßig der SDFAT_FILE_TYPE auf 1 gesetzt. Wir brauchen aber 3!
+
+Zeile 36: #define SDFAT_FILE_TYPE 1
+
+auf  "#define SDFAT_FILE_TYPE 3" ändern.
+
+Zusätzlich sollte SPI_DRIVER_SELECT auf 1 gesetzt werden.
+
+
+5.4) für rp2040 muss SdFat.h in RP2040SdFat.h umbenannt werden:
+------------------------------------------------------------------
+
+RP2040 Board Package bringt seine eigene SdFat Installation mit.
+Damit nicht die Standart SdFat Library genommen wird muss SdFat.h in RP2040SdFat.h umbenannt werden:
+
+~/.arduino15/packages/rp2040/hardware/rp2040/6.4.0/libraries/SdFat/src/SdFat.h
+
+in 
+
+~/.arduino15/packages/rp2040/hardware/rp2040/6.4.0/libraries/SdFat/src/RP2040SdFat.h
+
+In ~/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/libraries/ESP8266SdFat/src/SdFatConfig.h
+sollte SPI_DRIVER_SELECT auf 1 gesetzt werden
+
+
+6) Ethernet 2.0.2 Library anpassen.
+=================================
+
+Die Ethernet 2.0.2 Library muss auch deswegen verwendet werden weil es sonst zB beim UNO R4 Board auf der SPI
+Schnitstelle zu Problemen bei mehreren Busteilnehmern kommen kann. Die bei den Board Packages mitgelieferte Ethernet
+Library ist meistens eine ältere 1.x Version. (sollte noch verifiziert werden)
+Sobald die Ethernet 2.0.2 Library im Arduino/libraries Ordner installiert ist,
+wird sie den Board Packages vorgezogen. 
+
+6.1) SPI Clock auf 8MHz stellen.
+--------------------------------
+
+Beim Uno R4 kann der SPI Takt nicht ohne Reset umgesetellt werden.
+Daher verwenden wir für SD Karte und Ehternet jeweils 8Mhz.
+
+~/Arduino/libraries/Ethernet/src/utility/w5100.h
+
+// Safe for all chips
+#define SPI_ETHERNET_SETTINGS SPISettings(14000000, MSBFIRST, SPI_MODE0)
+
+auf
+
+// Safe for all chips
+#define SPI_ETHERNET_SETTINGS SPISettings(8000000, MSBFIRST, SPI_MODE0)
+
+ändern.
+
+
+6.2) Architektur Whiteliste einstellen. RP2040 und ESP8266 usw müssen ihre eigene Ethernet Library verwenden.
+-------------------------------------------------------------------------------------------------------------
+
+~/Arduino/libraries/Ethernet/library.properties:
+
+architectures=*
+
+auf
+
+architectures=avr,renesas_uno,sam,stm32
+
+ändern!
+
+
+7) EthernetENC Library anpassen.
+=================================
+
+Das ENC28J60 Modul darf nur mit 3,3V betrieben werden da es sonst sofort kaputt geht.
+Man sollte das Wiznet W5500 Modul mit einem 5V und einem 3,3V Pin dem ENC Modul vorziehen
+und immer über den 5V Pin versorgen.
+
+Auch in der EthernetENC Library sollte der SPI Clock von 20MHz auf 8MHz umgestellt werden:
+
+~/Arduino/libraries/EthernetENC/src/utility/Enc28J60Network.cpp
+
+#define SPI_ETHERNET_SETTINGS SPISettings(20000000, MSBFIRST, SPI_MODE0)
+
+auf
+
+#define SPI_ETHERNET_SETTINGS SPISettings(8000000, MSBFIRST, SPI_MODE0)
+
+ändern!
+
+
+8) Arduino UNO R4 udev rule erstellen:
+======================================
+
+/etc/udev/rules.d/60-arduino.rules:
+
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="2341", MODE:="0666"
+ 
+
+9) STM32CubeProgrammer installieren:
+====================================
+
+Den STM32CubeProgrammer als Gast herunterladen und nach ~/STMicroelectronics installieren.
+
+~/STMicroelectronics/STM32Cube/STM32CubeProgrammer/Drivers/rules/*.rules
+
+nach /etc/udev/rules.d/ kopieren.
+
+
+
+| Arduino Power Supply:
+|_______________________
+
+Arduino Power Supply, sowohl über USB als auch am Klinkenstecker,
+am Uno, Mega2560, Due usw ist nur für das Board selbst ausgelegt!
+Auch wenn am USB ein Netzteil mit 5V, 2A oder über Klinkenstecker angeschlossen wird, so
+bricht die 5V Spannung am 5V Pin am Arduino auf 4,6V oder 4,4V oder weniger bereits bei 200 bis 300mA ein.
+
+Das heisst wenn man Ethernet Modul (Wiznet), TFT Shield 2.8 oder 3.5 Zoll, Relaise, usw
+am Arduino Uno, Mega2560, Due, ... betreiben will, so muss man eine seperate stabilisierte 5V
+Versorgung am 5V Pin (nicht Vin) anschliessen!
+
+Eine nicht passende Spannungsversorgung kann zu sporadischen Fehlern führen die schwer zu finden sind:
+wie das Wiznet Ethernet Modul wird manchmal erkannt und manchmal nicht!
+5V Relaise schalten bei 4,4V nicht richtig!
+usw.
+
+
+| Arduino UNO R4 SPI Pegel Problem:
+|__________________________________
+
+Das UNO R4 ist ein 5V Board und benötigt für ein H Signal einen Pegel von mindestens 3,6V.
+Dies fürt bei 3,3V Modulen wie dem Witznet W5500 Modul zu Problemen. Das Wiznet Modul
+hat zwar einen 5V Pin zur Spannungsversorgung. Es besitzt aber einen eigenen 3,3V Spannungsregler
+der den Wiznet Chip versorgt. Dieser liefert dann auf der MISO Leitung nur 3,3V als H Pegel
+was vom UNO R4 nicht als H Pegel erkannt wird. Die AVR Boards benötigen nur einen vesentlich geringeren H Pegel,
+deshalb führt es bei den AVR Boards zu keinen Problemen.
+Abhilfe am UNO R4 Board ist ein 10K Pullup Widerstand von der MISO Leitung auf die 5V.
+
+

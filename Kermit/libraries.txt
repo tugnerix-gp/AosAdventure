@@ -1,0 +1,13 @@
+Using library SoftwareSerial at version 1.0 in folder: /usr/share/arduino/hardware/arduino/avr/libraries/SoftwareSerial 
+Using library Wire at version 1.0 in folder: /usr/share/arduino/hardware/arduino/avr/libraries/Wire 
+Using library GyverWDT at version 2.2 in folder: /home/maik/Arduino/libraries/GyverWDT 
+Using library Bounce2 at version 2.71 in folder: /home/maik/Arduino/libraries/Bounce2 
+Using library Grove_Temperature_And_Humidity_Sensor-master at version 1.0.0 in folder: /home/maik/Arduino/libraries/Grove_Temperature_And_Humidity_Sensor-master 
+Using library Grove_Barometer_Sensor-master at version 2.1.0 in folder: /home/maik/Arduino/libraries/Grove_Barometer_Sensor-master 
+Using library Ethernet2 at version 1.0.4 in folder: /home/maik/Arduino/libraries/Ethernet2 
+Using library SPI at version 1.0 in folder: /usr/share/arduino/hardware/arduino/avr/libraries/SPI 
+Using library NTP at version 1.7 in folder: /home/maik/Arduino/libraries/NTP 
+Using library PubSubClient at version 2.8 in folder: /home/maik/Arduino/libraries/PubSubClient 
+Using library SdFat at version 2.2.2 in folder: /home/maik/Arduino/libraries/SdFat 
+Using library ArduinoJson at version 6.21.2 in folder: /home/maik/Arduino/libraries/ArduinoJson 
+Using library EEPROM at version 2.0 in folder: /usr/share/arduino/hardware/arduino/avr/libraries/EEPROM

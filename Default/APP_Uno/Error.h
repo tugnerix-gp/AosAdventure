@@ -1,0 +1,22 @@
+
+#ifndef ERROR_H_
+#define ERROR_H_
+
+#include <ErrorHandler.h>
+
+class Error  : public ErrorHandler
+{
+
+  public:
+    void error(int num);
+    void fatal(int num);
+    void reset();
+    void wdt_trigger();
+
+};
+
+
+extern Error error;
+
+
+#endif                          // ERROR_H_
