@@ -9,7 +9,7 @@
 #define BAROMETER_H_
 
 #include <Task.h>
-#include <BMP085.h>
+#include <Adafruit_BMP085.h>
 #include "Grove.h"
 
 class Barometer : public Task
@@ -18,7 +18,7 @@ class Barometer : public Task
     float temperature;
     float pressure;
     float altitude;
-    BMP085 myBarometer;
+    Adafruit_BMP085 myBarometer;
 
     void run();
   public:

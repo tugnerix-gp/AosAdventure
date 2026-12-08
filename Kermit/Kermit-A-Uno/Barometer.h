@@ -9,7 +9,7 @@
 #define BAROMETER_H_
 
 #include <Task.h>
-#include <BMP085.h>
+#include <Adafruit_BMP085.h>
 #include "Kermit-Sensor.h"
 
 class Barometer : public Task
@@ -17,7 +17,7 @@ class Barometer : public Task
   private:
     float temperature;
     float pressure;
-    BMP085 myBarometer;
+    Adafruit_BMP085 myBarometer;
 
     void run();
   public:

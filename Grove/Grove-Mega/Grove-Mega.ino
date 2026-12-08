@@ -35,6 +35,8 @@ void setup() {
   wdt_enable(WDTO_8S);
 #endif
   Wire.begin();
+  Wire.setWireTimeout(3000, true); // Bricht hängende I2C-Transfers nach 3 ms ab und resettet den Bus
+
   // analog Input is floating
   randomSeed(analogRead(ANALOG_RANDOM_SEED));
   colorsensor.setup();

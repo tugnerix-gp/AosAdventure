@@ -34,6 +34,8 @@ void setup() {
   wdt_enable(WDTO_8S);
 #endif
   Wire.begin();
+  Wire.setWireTimeout(3000, true); // Bricht hängende I2C-Transfers nach 3 ms ab und resettet den Bus
+
   // analog Input is floating
   randomSeed(815);
 
@@ -44,7 +46,6 @@ void setup() {
   humidity.setup();
   barometer.setup();
   panel.error_off();
-  hcom.setup();
   commands.setup();
 
   LOGP_LN("Setup done!");
@@ -56,6 +57,5 @@ void loop() {
   humidity.loop();
   barometer.loop();
   hostcom.loop();
-  hcom.loop();
   mshell.loop();
 }

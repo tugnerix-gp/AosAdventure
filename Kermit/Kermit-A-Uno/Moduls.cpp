@@ -14,4 +14,4 @@ Relay relay;
 Humidity humidity;
 Barometer barometer;
 Hcom hcom;
-HostCom hostcom(&SoftSerial, &hcom);
+HostComSlave hostcom(&SoftSerial, &hcom);

@@ -153,19 +153,30 @@ https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectron
 
 Öffne `Arduino IDE -> Library Manager` (linke Seitenleiste, drittes Symbol von oben) und installiere die jeweiligen Bibliotheken.
 
+#### Automatisch installierte Libraries im `.arduino15/libraries` Ordner:
+* **Ethernet** `2.0.2`
+* **LiquidCrystal** `1.0.7`
+* **Servo** `1.2.2`
+
+#### Libraries die immer aus den Core Packages (Board) in `.arduino15/packages` genommen werden:
+* **Wire**
+* **SPI**
+* **EEPROM**
+
 #### Für `APP_Uno` wird nur benötigt:
 * **Timezone** `1.3.2`
 * **Time** `1.6.1` *(wird automatisch als Abhängigkeit mitinstalliert)*
+* **CircularBuffer by AgileWare** `1.4.0`
 * *(Hinweis: `SimpleSerialShell 1.0.0` wurde direkt in `AosAdventure` integriert. Da es nur aus zwei Dateien besteht, kein Patch notwendig ist und die Library anscheinend nicht mehr weiterentwickelt wird.)*
 
 #### Für alle anderen `Default`-Apps sind zusätzlich notwendig:
 * **SdFat** `2.3.0`
 * **PubSubClient** `2.8`
 * **ArduinoJson** `6.21.6` *(wichtig: Version 6.x verwenden, nicht Version 7.x)*
-* **Ethernet** `2.0.2`
+* **Ethernet** `2.0.2` *(nicht notwendig, nur falls man den SPI Takt anpassen möchte)
 * **EthernetENC** `2.0.5` *(nur erforderlich, falls ein ENC28J60-Modul verwendet wird – nicht empfohlen, besser ein WIZnet W5500-Modul nutzen)*
 * *(Hinweis: `NTPClient 3.2.1` wurde ebenfalls direkt in `AosAdventure` integriert, sodass kein Patch notwendig ist.)*
-
+* 
 #### Für die Basis-GUI-Apps (`Gui`) wird zusätzlich benötigt:
 * **Adafruit_GFX** `2.0.0`
 * **Adafruit_BusIO** `1.17.4`
@@ -176,17 +187,7 @@ https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectron
 
 ### 5. `SdFat` 2.3.0 Library anpassen
 
-#### 5.1 `SPI_DRIVER_SELECT` von `0` auf `1` stellen
-Damit die SD-Karte sauber mit anderen SPI-Teilnehmern zusammenarbeitet, muss der Standard-SPI-Treiber verwendet werden.
-
-Datei: `~/Arduino/libraries/SdFat/src/SdFatConfig.h`
-```cpp
-#ifndef SPI_DRIVER_SELECT
-#define SPI_DRIVER_SELECT 1
-#endif  // SPI_DRIVER_SELECT
-```
-
-#### 5.2 Für ESP32: `#define HAS_INCLUDE_FS_H` auskommentieren
+#### 5.1 Für ESP32: `#define HAS_INCLUDE_FS_H` auskommentieren
 Datei: `~/Arduino/libraries/SdFat/src/SdFat.h`
 ```cpp
 // Only define File if FS.h is not included.
@@ -199,7 +200,7 @@ Datei: `~/Arduino/libraries/SdFat/src/SdFat.h`
 #ifndef HAS_INCLUDE_FS_H
 ```
 
-#### 5.3 Für ESP8266: `SdFat.h` umbenennen und Konfiguration anpassen
+#### 5.2 Für ESP8266: `SdFat.h` umbenennen und Konfiguration anpassen
 Das ESP8266-Board-Package bringt eine eigene `SdFat`-Version mit. Damit diese (und nicht die in Arduino/libraries/SdFat installierte Lib) genutzt werden kann, muss die Header-Datei im Board-Package umbenannt werden:
 
 1. **Header umbenennen:**
@@ -207,11 +208,7 @@ Das ESP8266-Board-Package bringt eine eigene `SdFat`-Version mit. Damit diese (u
    mv ~/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/libraries/ESP8266SdFat/src/SdFat.h \
       ~/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/libraries/ESP8266SdFat/src/ESP8266SdFat.h
    ```
-2. **Datei `~/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/libraries/ESP8266SdFat/src/SdFatConfig.h` anpassen:**
-   * Zeile 36: `#define SDFAT_FILE_TYPE 1` auf **`#define SDFAT_FILE_TYPE 3`** ändern.
-   * Zusätzlich `SPI_DRIVER_SELECT` auf **`1`** setzen.
-
-#### 5.4 Für RP2040: `SdFat.h` umbenennen und Konfiguration anpassen
+#### 5.3 Für RP2040: `SdFat.h` umbenennen
 Auch das RP2040-Board-Package bringt eine eigene `SdFat`-Installation mit:
 
 1. **Header umbenennen:**
@@ -219,17 +216,14 @@ Auch das RP2040-Board-Package bringt eine eigene `SdFat`-Installation mit:
    mv ~/.arduino15/packages/rp2040/hardware/rp2040/6.4.0/libraries/SdFat/src/SdFat.h \
       ~/.arduino15/packages/rp2040/hardware/rp2040/6.4.0/libraries/SdFat/src/RP2040SdFat.h
    ```
-2. **Datei `~/.arduino15/packages/rp2040/hardware/rp2040/6.4.0/libraries/SdFat/src/SdFatConfig.h` anpassen:**
-   * `SPI_DRIVER_SELECT` auf **`1`** setzen.
 
 ---
 
 ### 6. `Ethernet` 2.0.2 Library anpassen
 
-Die Verwendung der aktuellen `Ethernet` 2.0.2 Library ist wichtig, da es sonst – insbesondere beim **Arduino UNO R4** – bei mehreren SPI-Busteilnehmern zu Konflikten kommen kann (die in den Board-Packages mitgelieferten Versionen sind oft ältere 1.x-Stände). Sobald die `Ethernet` 2.0.2 Library unter `~/Arduino/libraries` liegt, wird sie bevorzugt verwendet.
+Die `Ethernet` 2.0.2 Library ist normalerweise in `.arduino15/libraries` vorhanden. Sie kann aber auch im `Arduino/libraries` Ordner installiert werden. Bei Jumperwire und Y Verkabelung für Ethernet und SD Karte ist es ratsam den SPI Takt auf **8 MHz** bzw sogar auf **2 MHz** zu reduzieren. 
 
 #### 6.1 SPI-Clock auf 8 MHz stellen
-Beim UNO R4 kann der SPI-Takt im laufenden Betrieb nicht ohne Reset umgestellt werden. Daher werden SD-Karte und Ethernet einheitlich mit **8 MHz** betrieben.
 
 Datei: `~/Arduino/libraries/Ethernet/src/utility/w5100.h`
 ```cpp
@@ -238,22 +232,13 @@ Datei: `~/Arduino/libraries/Ethernet/src/utility/w5100.h`
 ```
 *(Vorher stand hier `14000000`.)*
 
-#### 6.2 Architektur-Whitelist eintragen
-Damit Plattformen wie RP2040 oder ESP8266 ihre eigenen Core-Netzwerkbibliotheken nutzen, wird die `Ethernet` 2.0.2 Library auf die benötigten Architekturen eingeschränkt.
-
-Datei: `~/Arduino/libraries/Ethernet/library.properties`
-```properties
-architectures=avr,renesas_uno,sam,stm32
-```
-*(Vorher stand hier `architectures=*`.)*
-
 ---
 
 ### 7. `EthernetENC` Library anpassen *(optional)*
 
 > **Hardware-Hinweis:** Das **ENC28J60-Modul** darf ausschließlich mit **3,3 V** betrieben werden, da es bei 5 V sofort zerstört wird. Vorzuziehen ist ein **WIZnet W5500-Modul** (mit 5V- und 3,3V-Pin), welches über den **5V-Pin** versorgt werden sollte.
 
-Falls dennoch `EthernetENC` eingesetzt wird, sollte auch hier der SPI-Takt von 20 MHz auf **8 MHz** reduziert werden.
+Falls dennoch `EthernetENC` eingesetzt wird, kann auch hier der SPI-Takt von 20 MHz auf **8 MHz**  bzw **2 MHz** bei langen Jumperwire Kabeln reduziert werden.
 
 Datei: `~/Arduino/libraries/EthernetENC/src/utility/Enc28J60Network.cpp`
 ```cpp
@@ -292,5 +277,11 @@ Selbst bei einem 5V/2A-USB-Netzteil bricht die Spannung am 5V-Pin des Arduinos b
 ### Arduino UNO R4: SPI-Pegel-Problem (MISO Pull-up)
 Das **Arduino UNO R4** arbeitet intern mit **5 V Logikpegel** und benötigt für ein zuverlässiges `HIGH`-Signal mindestens **3,6 V**.
 
-* Ein **WIZnet W5500-Modul** zum Beispiel wird zwar über den 5V-Pin versorgt, besitzt aber einen eigenen 3,3V-Spannungsregler für den W5500-Chip. Dadurch liefert das Modul auf der **MISO-Leitung** nur **3,3 V** als `HIGH`-Pegel, was vom UNO R4 nicht sicher als `HIGH` erkannt wird (bei klassischen AVR-Boards liegt die Schaltschwelle deutlich niedriger, weshalb dort kein Problem auftritt).
+* Ein **WIZnet W5500-Modul** wird zwar über den 5V-Pin versorgt, besitzt aber einen eigenen 3,3V-Spannungsregler für den W5500-Chip. Dadurch liefert das Modul auf der **MISO-Leitung** nur **3,3 V** als `HIGH`-Pegel, was vom UNO R4 nicht sicher als `HIGH` erkannt wird (bei klassischen AVR-Boards liegt die Schaltschwelle deutlich niedriger, weshalb dort kein Problem auftritt).
 * **Abhilfe am UNO R4:** Einen **10 kΩ Pull-up-Widerstand** zwischen der **MISO-Leitung** und **5 V** schalten.
+
+### Ethernet W5500: Reset-Leitung (`RST`) richtig beschalten
+Die `RST`-Leitung eines externen W5500-Moduls darf **nicht** an den `RESET`-Pin des Arduino-Boards (bzw. des 6-poligen ICSP/SPI-Steckers) angeschlossen werden. Ein interner Watchdog- oder Software-Reset des Mikrocontrollers zieht den äußeren `RESET`-Pin nicht auf `LOW`, sodass der W5500-Chip nicht zurückgesetzt wird und nach einem Absturz in einem undefinierten Zustand hängen bleiben kann.
+
+* **Korrekter Anschluss:** Den `RST`-Pin des W5500-Moduls mit einem **freien digitalen IO-Pin** des Arduinos verbinden.
+* **Initialisierung im `setup()`:** Den IO-Pin beim Starten vor `Ethernet.begin()` für **50 ms auf `LOW`** ziehen, anschließend wieder auf `HIGH` setzen und **200 ms** auf den stabilisierten Takt des W5500-Moduls warten.

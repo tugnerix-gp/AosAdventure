@@ -4,7 +4,7 @@
 #include <MOS_SDCard.h>
 #include "Kermit.h"
 
-#define SPI_CLOCK SD_SCK_MHZ(8)
+#define SPI_CLOCK SD_SCK_MHZ(2) // 8MHz Standard, 2MHz bei Signal Problemen
 //#define SPI_CLOCK SD_SCK_MHZ(16)
 
 #define DISABLE_CS_PIN CS_ETHERNET

@@ -23,7 +23,8 @@ class Relay {
     void set(uint8_t relay_nr);
     void clear(uint8_t relay_nr);
     bool get(uint8_t relay_nr);
-
+    uint8_t get_state();
+    
 };
 
 

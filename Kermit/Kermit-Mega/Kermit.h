@@ -22,6 +22,7 @@
 #define RELAY_2_PIN             25
 #define DHT_PIN_1               26
 #define DHT_PIN_2               27
+#define W5500_RST               28
 
 #define LIGHT_SENSOR_1          A0
 #define LIGHT_SENSOR_2          A1

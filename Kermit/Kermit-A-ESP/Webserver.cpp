@@ -261,11 +261,10 @@ static void handleSystem()
     }
     server.send(200, "text/html", client.c_str());
     if (SystemReset){
-        for(int i = 0; i < 5; ++i){
-            if (hostcom.send_com(HCOM_COM_RESET)) break;
-            delay(100);
+        if (!hcom.push_event(HCOM_EV_RESET)){
+            // reset without reseting the sensor board
+            error.reset();
         }
-        error.reset();
     }
 }
 

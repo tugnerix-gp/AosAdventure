@@ -47,3 +47,8 @@ bool Relay::get(uint8_t relay_nr)
 {
     return Flags::get(rflags, relay_nr);
 }
+
+uint8_t Relay::get_state()
+{
+    return rflags;
+}

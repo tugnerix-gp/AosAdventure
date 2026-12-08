@@ -33,15 +33,16 @@
 
 void Barometer::setup()
 {
-    myBarometer.init();
+    if (!myBarometer.begin()) {
+        DEBUGP_LN("BMP085/BMP180 nicht gefunden!");
+        error.error(E_NUM_HW);
+    }
 }
 
 void Barometer::run()
 {
-    //Get the temperature, bmp085ReadUT MUST be called first
-    temperature = myBarometer.bmp085GetTemperature(myBarometer.bmp085ReadUT());
-    //Get the pressure
-    pressure = myBarometer.bmp085GetPressure(myBarometer.bmp085ReadUP());
+    temperature = myBarometer.readTemperature();
+    pressure = myBarometer.readPressure();
 }
 
 float Barometer::get_temperature()

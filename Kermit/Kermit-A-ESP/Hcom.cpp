@@ -3,30 +3,22 @@
 #include <string.h>
 #include "Modules.h"
 
+
+
 float Hcom::get_pressure_hPa()
 {
     return sensor.pressure / 100;
 }
 
-float Hcom::calcAltitude(float seaLevelPressure) {
-    float altitude = 44330.0 * (1.0 - pow(sensor.pressure / seaLevelPressure, 0.1903));
 
-    return altitude;
-}
-
-void Hcom::calc_altitude()
-{
-
-    /*
-      To specify a more accurate altitude, enter the correct mean sea level
-      pressure level.  For example, if the current pressure level is 1019.00 hPa
-      enter 101900 since we include two decimal places in the integer value。
-      0m Seehöhe entspricht  1013.25 hPa
-    */
-    altitude = calcAltitude((float) (((double) 101325) *
-                                     pow(1 - 6.5 * settings.app.altitude / 288150, 5.255)));
-    
-    //atm = pressure / 101325;
+// druck_pa: Gemessener Luftdruck vom UNO in Pascal (z. B. 98500.0)
+// echte_seehoehe_m: im Browser eingegebene Höhe in Metern (z. B. 360.0)
+float Hcom::calc_altitude(float druck_pa, float echte_seehoehe_m) {
+  // 101325.0 Pa ist der Standardluftdruck auf Meereshöhe
+  float barometrische_hoehe = 44330.0 * (1.0 - pow(druck_pa / 101325.0, 0.1903));
+  
+  // Differenz berechnen: Positiv = Tiefdruck, Negativ = Hochdruck
+  return barometrische_hoehe - echte_seehoehe_m;
 }
 
 void Hcom::calc_average()
@@ -53,9 +45,76 @@ void Hcom::calc_average()
     average_wind = sum_wind / max;
 }
 
-void Hcom::start()
+void Hcom::setup()
 {
-    relay.sync();
+}
+
+void Hcom::run()
+{
+    switch (state)
+    {
+    case HCOM_STATE_IDLE:
+        if (pop_event()) {
+            // Event wurde gezogen -> jetzt stehen get_ev() und get_param() bereit!
+            state = HCOM_STATE_EXEC_EVENT;
+        } else {
+            // Alle Werte vom Sensor alle 10 Sekunden abfragen:
+            if (millis() - last_request_time > 10000L){
+                state = HCOM_STATE_GET_MEM_INFO;
+                last_request_time = millis();
+            }
+        }
+        start = true;
+        break;
+    case HCOM_STATE_GET_SENSOR_INFO:
+        if (hostcom.request_com(HCOM_COM_GET_SENSOR_INFO)){
+            // Request wurde gesendet
+        }
+        break;
+    case HCOM_STATE_GET_RELAY_STATE:
+        if (hostcom.request_com(HCOM_COM_GET_RELAY_STATE)){
+            // Request wurde gesendet
+        }
+        break;
+    case HCOM_STATE_GET_MEM_INFO:
+        if (hostcom.request_com(HCOM_COM_GET_MEM_INFO)){
+            // Request wurde gesendet
+        }
+        break;
+    case HCOM_STATE_GET_SENSOR_VALUES:
+        if (hostcom.request_com(HCOM_COM_GET_SENSOR_VALUES)){
+            // Request wurde gesendet
+        }
+        break;
+    case HCOM_STATE_EXEC_EVENT:
+        {
+            uint8_t com = 0;
+        
+            switch (get_ev()) {
+            case HCOM_EV_RELAY_ON:
+                com = (get_param() == 0) ? HCOM_COM_SET_RELAY_0 : HCOM_COM_SET_RELAY_1;
+                if (hostcom.request_com(com)){
+                }
+                break;
+            case HCOM_EV_RELAY_OFF:
+                com = (get_param() == 0) ? HCOM_COM_CLEAR_RELAY_0 : HCOM_COM_CLEAR_RELAY_1;
+                if (hostcom.request_com(com)){
+                }
+                break;
+            case HCOM_EV_RESET:
+                com = HCOM_COM_RESET;
+                if (hostcom.request_com(com)){
+                    delay(100);
+                    error.reset();
+                }
+                break;
+            }
+        }
+        break;
+    default:
+        state = HCOM_STATE_IDLE;
+        break;
+    }
 }
 
 void Hcom::handle_com(uint8_t com)
@@ -80,11 +139,13 @@ void Hcom::handle_data(uint8_t type, uint8_t *data, uint8_t len)
     switch (type){
     case HCOM_DATA_SENSOR_INFO:
     {
+        DEBUGP_LN("Sensor info:");
         struct sensor_info_msg *msg;
         if (len == sizeof(struct sensor_info_msg)){
             msg = ((struct sensor_info_msg*)data);
             strncpy(sysinfo.version, msg->version, sizeof(sysinfo.version)-1 );
             strncpy(sysinfo.hardware, msg->hardware, sizeof(sysinfo.hardware)-1 );
+            state = HCOM_STATE_GET_RELAY_STATE;
         } else {
             DEBUGP_LN("inval len");
         }
@@ -92,10 +153,12 @@ void Hcom::handle_data(uint8_t type, uint8_t *data, uint8_t len)
     }
     case HCOM_DATA_MEM_INFO:
     {
+        DEBUGP_LN("Mem info:");
         struct mem_info_msg *msg;
         if (len == sizeof(struct mem_info_msg)){
             msg = ((struct mem_info_msg*)data);
             meminfo.free_stack = htohs(msg->free_stack);
+            state = HCOM_STATE_GET_SENSOR_VALUES;
         } else {
             DEBUGP_LN("inval len");
         }
@@ -123,10 +186,23 @@ void Hcom::handle_data(uint8_t type, uint8_t *data, uint8_t len)
             if (index >= INTEGRAL_RANGE){
                 index = 0;
                 overflow = true;
+                DEBUGP_LN("overflow");
             }
-            calc_altitude();
+            altitude = calc_altitude(sensor.pressure, settings.app.altitude);
+            state = HCOM_STATE_IDLE;
         } else {
             DEBUGP_LN("inval len");
+        }
+        break;
+    }
+    case HCOM_DATA_RELAY_STATE:
+    {
+        DEBUGP_LN("Relay state:");
+        struct relay_state_msg *msg;
+        if (len == sizeof(struct relay_state_msg)){
+            msg = ((struct relay_state_msg*)data);
+            relay.set_state(msg->state);
+            state = HCOM_STATE_IDLE;
         }
         break;
     }

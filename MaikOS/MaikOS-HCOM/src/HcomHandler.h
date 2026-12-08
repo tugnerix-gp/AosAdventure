@@ -27,7 +27,6 @@ class HcomHandler
 {
 public:
     virtual ~HcomHandler(){};
-    virtual void start() = 0;
     virtual void handle_com(uint8_t com) = 0;
     virtual void handle_data(uint8_t type, uint8_t *data, uint8_t len) = 0;
 };

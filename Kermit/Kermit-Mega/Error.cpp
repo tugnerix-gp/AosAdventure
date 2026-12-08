@@ -61,6 +61,7 @@ void Error::reset()
     }
     // give time to write log
     delay(1000);
+    Serial.flush();
 #ifdef DEBUG_VERSION
     panel.ok_on();
     // Interrupts disabled

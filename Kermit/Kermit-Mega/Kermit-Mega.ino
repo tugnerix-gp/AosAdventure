@@ -8,7 +8,13 @@
 
 
 void setup() {
-  delay(1000); // stabilisierte Signale
+
+  pinMode(W5500_RST, OUTPUT);
+  digitalWrite(W5500_RST, LOW);  // W5500 hart zurücksetzen
+  delay(200);
+  digitalWrite(W5500_RST, HIGH); // W5500 wieder aktivieren
+  delay(200);                    // Warten, bis der W5500-Quarz stabil schwingt
+  // Danach erst Ethernet.begin(...) aufrufen!
   maik.setup(&error);
   maik_sd.setup(&sdcard, &syslog);
   maik_net.setup(&network, &mqttclient);
@@ -34,6 +40,8 @@ void setup() {
   //analog Input is floating
   randomSeed(analogRead(ANALOG_RANDOM_SEED));
   Wire.begin();
+  Wire.setWireTimeout(3000, true); // Bricht hängende I2C-Transfers nach 3 ms ab und resettet den Bus
+
 
   sdcard.setup();
   mosrtc.setup();

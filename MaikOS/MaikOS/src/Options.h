@@ -7,7 +7,7 @@
 /* Uncomment to build debug version
  * or comment it out to build release version.
  */
-#define DEBUG_VERSION
+//#define DEBUG_VERSION
 
 // Application
 //============

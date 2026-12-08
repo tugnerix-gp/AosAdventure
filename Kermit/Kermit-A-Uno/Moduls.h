@@ -14,7 +14,7 @@
 #include "Relay.h"
 #include "Humidity.h"
 #include "Barometer.h"
-#include "HostCom.h"
+#include "HostComSlave.h"
 #include "Hcom.h"
 #include "Error.h"
 #include "ControlPanel.h"
@@ -24,7 +24,7 @@ extern SoftwareSerial SoftSerial;
 extern Relay relay;
 extern Humidity humidity;
 extern Barometer barometer;
-extern HostCom hostcom;
+extern HostComSlave hostcom;
 extern Hcom hcom;
 
 #endif                          /* MODULS_H_ */

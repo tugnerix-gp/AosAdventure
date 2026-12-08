@@ -1,4 +1,4 @@
-//#define DEBUG
+#define DEBUG
 
 #include "Moduls.h"
 
@@ -59,21 +59,24 @@ void Logger::write()
 {
     if (!sdcard.mounted) return;
 
-    // schreibe daten ins logfile
-    // make directory "/year/month"
-    String dir = "/" + String(log_year) + "/" + String(log_month);
-    String path = dir + "/" + String(log_day) + ".csv";
-            
-    if (!sd.exists(dir)){
-        if (!sd.mkdir(dir)) {
+    char path[32];
+
+    // 1. Zuerst nur den Ordnerpfad formatieren: z.B. "/2026/12"
+    snprintf(path, sizeof(path), "/%d/%d", log_year, log_month);
+    
+    if (!sd.exists(path)){
+        if (!sd.mkdir(path)) {
             DEBUGP_LN("Mkdir /year/month failed!");
             return;
         }
     }
-    
+
+    // 2. Danach den kompletten Dateipfad in denselben Puffer schreiben: z.B. "/2026/12/3.csv"
+    snprintf(path, sizeof(path), "/%d/%d/%d.csv", log_year, log_month, log_day);
+ 
     file_t file;
     // open or create file - append existing file.
-    if (!file.open(path.c_str(), O_WRONLY | O_CREAT | O_APPEND)) {
+    if (!file.open(path, O_WRONLY | O_CREAT | O_APPEND)) {
         DEBUGP_LN("CSV data write: open fail");
         return;
     }

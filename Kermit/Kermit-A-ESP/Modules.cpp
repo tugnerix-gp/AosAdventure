@@ -3,7 +3,7 @@
 EspSoftwareSerial::UART SoftSerial;
 
 Hcom hcom;
-HostCom hostcom(&SoftSerial, &hcom);
+HostComMaster hostcom(&SoftSerial, &hcom);
 Relay relay;
 Logger logger;
 Display display;

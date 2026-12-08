@@ -14,7 +14,7 @@
 #include "MqttClient.h"
 #include "SdCard.h"
 #include "Hcom.h"
-#include "HostCom.h"
+#include "HostComMaster.h"
 #include "Relay.h"
 #include "Logger.h"
 #include "Display.h"
@@ -24,7 +24,7 @@
 extern EspSoftwareSerial::UART SoftSerial;
 
 extern Hcom hcom;
-extern HostCom hostcom;
+extern HostComMaster hostcom;
 extern Relay relay;
 extern Logger logger;
 extern Display display;

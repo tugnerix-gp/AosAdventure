@@ -67,9 +67,9 @@ void setup(void) {
 
 void loop(void) {
     panel.loop();
-    relay.loop();
     yield(); 
     hostcom.loop();
+    hcom.loop();
     yield(); 
     network.loop();
     yield();
