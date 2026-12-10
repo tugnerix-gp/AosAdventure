@@ -9,7 +9,7 @@ ControlPanel::ControlPanel()
 }
 
 void
- ControlPanel::setup()
+ControlPanel::setup()
 {
     pinMode(run_LED, OUTPUT);
     pinMode(error_LED, OUTPUT);
@@ -26,52 +26,72 @@ void
 
 void ControlPanel::run()
 {
+    // if the LED is off turn it on and vice-versa:
+    if (Flags::get(dflags, D_FLAG_RUN_STATE)) {
+        Flags::clear(dflags, D_FLAG_RUN_STATE);
+    } else {
+        Flags::set(dflags, D_FLAG_RUN_STATE);
+    }
+    
+    // set the LED with the ledState of the variable:
+    digitalWrite(run_LED, Flags::get(dflags, D_FLAG_RUN_STATE));
+    
+    if (Flags::get(dflags, D_FLAG_ERROR_BLINK)) {
         // if the LED is off turn it on and vice-versa:
-        if (Flags::get(dflags, D_FLAG_RUN_STATE)) {
-            Flags::clear(dflags, D_FLAG_RUN_STATE);
+        if (Flags::get(dflags, D_FLAG_ERROR_STATE)) {
+            Flags::clear(dflags, D_FLAG_ERROR_STATE);
         } else {
-            Flags::set(dflags, D_FLAG_RUN_STATE);
+            Flags::set(dflags, D_FLAG_ERROR_STATE);
         }
-
+        
         // set the LED with the ledState of the variable:
-        digitalWrite(run_LED, Flags::get(dflags, D_FLAG_RUN_STATE));
-
-        if (Flags::get(dflags, D_FLAG_ERROR_BLINK)) {
-            // if the LED is off turn it on and vice-versa:
-            if (Flags::get(dflags, D_FLAG_ERROR_STATE)) {
-                Flags::clear(dflags, D_FLAG_ERROR_STATE);
-            } else {
-                Flags::set(dflags, D_FLAG_ERROR_STATE);
-            }
-
-            // set the LED with the ledState of the variable:
-            digitalWrite(error_LED, Flags::get(dflags, D_FLAG_ERROR_STATE));
+        digitalWrite(error_LED, Flags::get(dflags, D_FLAG_ERROR_STATE));
+    }
+    
+    if (Flags::get(dflags, D_FLAG_OK_BLINK)) {
+        // if the LED is off turn it on and vice-versa:
+        if (Flags::get(dflags, D_FLAG_OK_STATE)) {
+            Flags::clear(dflags, D_FLAG_OK_STATE);
+        } else {
+            Flags::set(dflags, D_FLAG_OK_STATE);
         }
-
-        if (Flags::get(dflags, D_FLAG_OK_BLINK)) {
-            // if the LED is off turn it on and vice-versa:
-            if (Flags::get(dflags, D_FLAG_OK_STATE)) {
-                Flags::clear(dflags, D_FLAG_OK_STATE);
-            } else {
-                Flags::set(dflags, D_FLAG_OK_STATE);
-            }
-
-            // set the LED with the ledState of the variable:
-            digitalWrite(ok_LED, Flags::get(dflags, D_FLAG_OK_STATE));
-        }
+        
+        // set the LED with the ledState of the variable:
+        digitalWrite(ok_LED, Flags::get(dflags, D_FLAG_OK_STATE));
+    }
 }
 
-// gibt den freien Speicherbereich zwischen Stack und Heap zurück!
-int ControlPanel::freeRam()
-{
-    extern int __heap_start;
-    extern char *__brkval;
+extern int __heap_start;
+extern char *__brkval;
 
+// gibt den freien Speicherbereich zwischen Stack und Heap zurück!
+int ControlPanel::freeStack()
+{
     int v;                      // locale Variablen liegen am Stack!
 
     return (int) &v - (__brkval == 0 ? (int) &__heap_start : (int) __brkval);
-
 }
+
+struct __freelist {
+    size_t sz;
+    struct __freelist *nx;
+};
+extern struct __freelist *__flp;
+
+// Gesamter freier Heap inklusive fragmentierter Lücken
+
+int ControlPanel::freeHeap() {
+    int free_list_size = 0;
+    struct __freelist *current;
+
+    for (current = __flp; current != NULL; current = current->nx) {
+        free_list_size += 2;
+        free_list_size += (int) current->sz;
+    }
+
+    return free_list_size;
+}
+
 
 
 void ControlPanel::error_on()

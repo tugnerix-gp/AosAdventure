@@ -20,8 +20,10 @@ static int sysinfo(int argc, char** argv)
     shell.PRINT_LN(APP_INFO_STR);
     shell.PRINT("CPU MHz: ");
     shell.PRINT_VAR_LN(F_CPU / 1000000);
-    shell.PRINT("Free mem: ");
-    shell.PRINT_VAR_LN(panel.freeHeapSize());
+    shell.PRINT("Free stack: ");
+    shell.PRINT_VAR_LN(panel.freeStack());
+    shell.PRINT("Free heap: ");
+    shell.PRINT_VAR_LN(panel.freeHeap());
     time(&now);
     localtime_r(&now, &tm);
     strftime(buf, sizeof(buf), DATE_PATTERN_Ymd, &tm);

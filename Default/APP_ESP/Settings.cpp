@@ -267,8 +267,6 @@ void Settings::toJson(Print& print)
     //StaticJsonDocument<JSON_DOC_SIZE> doc;
     DynamicJsonDocument doc(JSON_DOC_SIZE);
 
-    panel.stackSize();
-    
     JsonObject root = doc.to<JsonObject>(); // here you have to use doc.to!!!
     
     wifi_net.toJson(root);
@@ -311,8 +309,6 @@ bool Settings::fromJson(Stream& input)
     //char json[] =
     //    "{\"mod\":\"meter\",\"func\":\"temp\",\"val\":-13}";
 
-    panel.stackSize();
-    
     // Deserialize the JSON document
     DeserializationError error = deserializeJson(doc, input);
 

@@ -65,7 +65,7 @@ void setup() {
   mqttclient.setup();
   logger.setup();
   panel.error_off();
-  panel.ok_blink();
+  panel.ok_off();
   if (SYSLOGP_INFO){
       SYSLOGP("Setup done");
       SYSLOGP_END;

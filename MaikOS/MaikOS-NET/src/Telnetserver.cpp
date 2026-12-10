@@ -6,6 +6,7 @@
 #include <DebugPrint.h>
 #include <SyslogPrint.h>
 #include "Telnetserver.h"
+#include "TelnetFilterStream.h"
 
 
 #if (defined USE_ETHERNET)
@@ -13,6 +14,7 @@ static EthernetClient client;
 #elif (defined USE_WIFI)
 static WiFiClient client;
 #endif
+static TelnetFilterStream telnetStream{client}; 
 
 static bool client_started = false;
 
@@ -84,18 +86,19 @@ void Telnetserver::handleClient()
         client.PRINT_LN("");
         client.PRINT_VAR_LN(maik_net.net_service->hostname);
         client.PRINT_LN("type help for help");
-        shell.attach(client);
-        while (client.read() != EOF);
+        telnetStream.reset();
+        shell.attach(telnetStream);
     }
-    if (client_started){
-        if (client.connected()){
-            if(client.available()) {
-                shell.executeIfInput();
-            }
-        } else {
-            DEBUGP_LN("close telnet client");
-            client.stop();
-            client_started = false;
-        }
-    }
+
+   if (client_started) {
+       if (client.connected()) {
+           if (telnetStream.available()) {
+               shell.executeIfInput();
+           }
+       } else {
+           DEBUGP_LN("close telnet client");
+           client.stop();
+           client_started = false;
+       }
+   }
 }

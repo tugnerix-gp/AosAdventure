@@ -114,11 +114,11 @@ bool NTPClient::forceUpdate() {
   do {
     delay ( 10 );
     cb = this->_udp->parsePacket();
-    if (timeout > 300) {
+    if (timeout > 50) {
   #ifdef DEBUG_NTPClient
     Serial.println("timeout");
   #endif
-        return false; // timeout after 3000 ms
+        return false; // timeout after 500 ms
     }
     timeout++;
   } while (cb == 0);

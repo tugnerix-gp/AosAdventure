@@ -236,7 +236,7 @@ static void handleSystem()
         webserv.print_date(client, buf);
         strftime(buf, sizeof(buf), TIME_PATTERN_WEB, &tm);
         webserv.print_time(client, buf);
-        webserv.print_mem_info(client, panel.stackSize(), panel.freeHeapSize());
+        webserv.print_mem_info(client, panel.freeStack(), panel.freeHeap());
         webserv.print_syslog_level(client, rudolf.app.syslog_level);
         webserv.print_save_settings(client);
         webserv.print_reset(client);

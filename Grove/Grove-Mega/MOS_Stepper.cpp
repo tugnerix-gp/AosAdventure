@@ -39,22 +39,17 @@ void MOS_Stepper::setup()
 
 void MOS_Stepper::loop()
 {
-    if (panel.button1_state_pressed){
+    if (run_stepper){
+        run_stepper = false;
         digitalWrite(STEPPER_ENABLE_PIN, LOW); // Enable Stepper
-        // Store the target positions in the "gotopostion" array
-        position[0] = 800;  // 800 steps - full rotation with quater-step resolution
-        
         stepperControl.moveTo(position); // Calculates the required speed for all motors
         stepperControl.runSpeedToPosition(); // Blocks until all steppers are in position
         digitalWrite(STEPPER_ENABLE_PIN, HIGH); // Disable Stepper
-    } else
-    if (panel.button2_state_pressed){
-        digitalWrite(STEPPER_ENABLE_PIN, LOW); // Enable Stepper
-        // Store the target positions in the "gotopostion" array
-        position[0] = 0;  
-        
-        stepperControl.moveTo(position); // Calculates the required speed for all motors
-        stepperControl.runSpeedToPosition(); // Blocks until all steppers are in position
-        digitalWrite(STEPPER_ENABLE_PIN, HIGH); // Disable Stepper
-    }
+    } 
+}
+
+void MOS_Stepper::move(int pos)
+{
+    position[0] = pos;
+    run_stepper = true;
 }

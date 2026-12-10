@@ -68,7 +68,7 @@ static void print_system(StreamString &client)
     webserver.print_date(client, buf);
     strftime(buf, sizeof(buf), TIME_PATTERN_WEB, &tm);
     webserver.print_time(client, buf);
-    webserver.print_mem_info(client, panel.stackSize(), panel.freeHeapSize());
+    webserver.print_mem_info(client, panel.freeStack(), panel.freeHeap());
     webserver.print_syslog_level(client, settings.app.syslog_level);
     webserver.print_save_settings(client);
     webserver.print_reset(client);
@@ -340,7 +340,9 @@ void AWebserver::drawGraph(String &out, bool sdcard_mounted)
 
   String path;
   enum GRAPH_READ_STATE graph_read_state;
+  uint16_t line_count = 0;
 
+  
   out += "<svg xmlns='http://www.w3.org/2000/svg' version='1.1' width='740' height='420'>\n";
   out += "<rect width='740' height='420' fill='rgb(245, 245, 245)' stroke-width='4' stroke='rgb(0,0,0)' />\n";
   out += "<g stroke='black'  stroke-width='3'>\n";
@@ -417,10 +419,15 @@ void AWebserver::drawGraph(String &out, bool sdcard_mounted)
   // read Header
   readline(&file, line, sizeof(line), &len);
   DEBUGP_VAR_LN(line);    
-      
+
+ 
   while (false == readline(&file, line, sizeof(line), &len)) {
       if (len != 0){
           DEBUGP_VAR_LN(line);
+          if (++line_count % 25 == 0) {
+            yield();
+          }
+
           graph_read_state = RD_STATE_NONE;
           
           token = strtok(line, ":");
@@ -437,13 +444,17 @@ void AWebserver::drawGraph(String &out, bool sdcard_mounted)
           } else { goto invalid_line_error; }
           if(token != NULL) {
               graph_read_state = RD_STATE_T1_INT;
+              bool is_neg = (token[0] == '-'); // Merken, ob ein Minuszeichen davor steht!
               b_t1_int = strtol(token, NULL, 10);
               token = strtok(NULL, ";");
-          } else { goto invalid_line_error; }
-          if(token != NULL) {
-              graph_read_state = RD_STATE_T1_DEC;
-              b_t1_dec = strtol(token, NULL, 10);
-              token = strtok(NULL, ".");
+              if(token != NULL) {
+                  graph_read_state = RD_STATE_T1_DEC;
+                  b_t1_dec = strtol(token, NULL, 10);
+                  if (is_neg) {
+                      b_t1_dec = -b_t1_dec; // Nachkommastelle auch negativ machen!
+                  }
+                  token = strtok(NULL, ".");
+              } else { goto invalid_line_error; }
           } else { goto invalid_line_error; }
           if(token != NULL) {
               graph_read_state = RD_STATE_P_INT;
@@ -478,12 +489,16 @@ void AWebserver::drawGraph(String &out, bool sdcard_mounted)
           if(token != NULL) {
               graph_read_state = RD_STATE_T2_INT;
               b_t2_int = strtol(token, NULL, 10);
+              bool is_neg = (token[0] == '-'); // Merken, ob ein Minuszeichen davor steht!
               token = strtok(NULL, ";");
-          } else { goto invalid_line_error; }
-          if(token != NULL) {
-              graph_read_state = RD_STATE_T2_DEC;
-              b_t2_dec = strtol(token, NULL, 10);
-              token = strtok(NULL, ";");
+              if(token != NULL) {
+                  graph_read_state = RD_STATE_T2_DEC;
+                  b_t2_dec = strtol(token, NULL, 10);
+                  if (is_neg) {
+                      b_t2_dec = -b_t2_dec; // Nachkommastelle auch negativ machen!
+                  }
+                  token = strtok(NULL, ";");
+              } else { goto invalid_line_error; }
           } else { goto invalid_line_error; }
           if(token != NULL) {
               graph_read_state = RD_STATE_LIGHT1;
@@ -562,11 +577,8 @@ void AWebserver::drawGraph(String &out, bool sdcard_mounted)
               {
               case TEMPERATURE1:
               {
-                  int a_t1, b_t1;
-                  if (a_t1_int >= 0) a_t1 = a_t1_int * 5 + a_t1_dec / 20;
-                  else a_t1 = a_t1_int * 5 - a_t1_dec / 20;
-                  if (b_t1_int >= 0) b_t1 = b_t1_int * 5 + b_t1_dec / 20;
-                  else b_t1 = b_t1_int * 5 - b_t1_dec / 20;
+                  int a_t1 = a_t1_int * 5 + a_t1_dec / 20;
+                  int b_t1 = b_t1_int * 5 + b_t1_dec / 20;
                   
                   sprintf(buffer, "<line x1='%d' y1='%d' x2='%d' y2='%d' stroke='red'/>\n",
                           (a_hour * 30) + (a_minute/2) + 10,
@@ -620,11 +632,8 @@ void AWebserver::drawGraph(String &out, bool sdcard_mounted)
               break;
               case TEMPERATURE2:
               {
-                  int a_t2, b_t2;
-                  if (a_t2_int >= 0) a_t2 = a_t2_int * 5 + a_t2_dec / 20;
-                  else a_t2 = a_t2_int * 5 - a_t2_dec / 20;
-                  if (b_t2_int >= 0) b_t2 = b_t2_int * 5 + b_t2_dec / 20;
-                  else b_t2 = b_t2_int * 5 - b_t2_dec / 20;
+                  int a_t2 = a_t2_int * 5 + a_t2_dec / 20;
+                  int b_t2 = b_t2_int * 5 + b_t2_dec / 20;
                   
                   sprintf(buffer, "<line x1='%d' y1='%d' x2='%d' y2='%d' stroke='red'/>\n",
                           (a_hour * 30) + (a_minute/2) + 10,

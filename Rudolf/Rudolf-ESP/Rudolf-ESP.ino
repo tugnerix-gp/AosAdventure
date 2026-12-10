@@ -8,13 +8,11 @@
 #include "Controller.h"
 
 void setup(void) {
-    char stack;
     delay(3000); // wait for serial output completly
     maik.setup(&error);
     maik_sd.setup(&sdcard, &syslog);
     maik_net.setup(&network, &mqttclient);
     panel.setup();
-    panel.stackStart(&stack);
     Serial.begin(DEBUG_BAUD_RATE);
     Serial.setDebugOutput(false);
     LOGP_LN("\n-------------RESET----------------\n");

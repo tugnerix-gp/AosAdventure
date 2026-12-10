@@ -26,7 +26,8 @@ class ControlPanel : public Task
 
     ControlPanel();
     void setup();
-    int freeRam();
+    int freeStack();
+    int freeHeap();
 
 };
 

@@ -16,9 +16,8 @@ private:
 public:
     ControlPanel():Task(TASK_INTERVAL_CONTROL_PANEL){};
     void setup();
-    uint32_t stackSize();
-    void stackStart(char *start);
-    uint32_t freeHeapSize();
+    uint32_t freeStack();
+    uint32_t freeHeap();
 
 };
 

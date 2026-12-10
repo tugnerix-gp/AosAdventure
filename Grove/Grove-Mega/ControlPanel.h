@@ -25,8 +25,6 @@ class ControlPanel : public Task
 
     // turn the run, error, ok LED on
     uint8_t dflags = 0;
-    bool dc_mot_start = false;
-    bool dc_mot_dir = false;
 
     void run();
 
@@ -35,10 +33,11 @@ class ControlPanel : public Task
     bool button1_state_pressed = false;
     bool button2_state_pressed = false;
     unsigned int poti_val = 0;
-
+    
     ControlPanel();
     void setup();
-    int freeRam();
+    int freeStack();
+    int freeHeap();
 
     void error_on();
     void error_off();

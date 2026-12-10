@@ -15,9 +15,9 @@
 /* Select one application, select default application
  * if you do not compile for a special application listed below.
  */
-#define APP_DEFAULT      // Default Application
+//#define APP_DEFAULT      // Default Application
 //#define APP_LALINEA      // Line following Robot
-//#define APP_RUDOLF       // LED Pixel Matrix Display
+#define APP_RUDOLF       // LED Pixel Matrix Display
 //#define APP_KERMIT       // Weather Station
 //#define APP_RANT         // Random Number Generator
 //#define APP_JAMES        // Access and Time Control

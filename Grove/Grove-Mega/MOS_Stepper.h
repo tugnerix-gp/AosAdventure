@@ -7,11 +7,13 @@
 class MOS_Stepper
 {
 private:
+    bool run_stepper = false;
     long position[1]; // An array to store the target positions for each stepper motor
 public:
     void setup();
     void loop();
 
+    void move(int pos);
 };
 
 #endif

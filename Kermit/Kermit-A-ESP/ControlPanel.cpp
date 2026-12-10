@@ -32,21 +32,14 @@ void ControlPanel::run()
         digitalWrite(run_LED, led_state);
 }
 
-// gibt den freien Speicherbereich zwischen Stack und Heap zurück!
-uint32_t ControlPanel::stackSize()
+// gibt den freien Stack zurück!
+uint32_t ControlPanel::freeStack()
 {
-    char stack;
-    uint32_t s = (uint32_t)stack_start - (uint32_t)&stack;
-    if (s > max_stack) max_stack = s;
-    return max_stack;
+    return ESP.getFreeContStack();
 }
 
-void ControlPanel::stackStart(char *start)
-{
-    stack_start = start;
-}
-
-uint32_t ControlPanel::freeHeapSize()
+// gibt den freien Heap zurück!
+uint32_t ControlPanel::freeHeap()
 {
     return ESP.getFreeHeap(); //system_get_free_heap_size();
 }

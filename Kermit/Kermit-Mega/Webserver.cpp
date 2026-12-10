@@ -27,6 +27,7 @@
 #include <Flags.h>
 #include <BasicNetSettings.h>
 #include <ClientsNetSettings.h>
+#include <avr/wdt.h>
 #include "Moduls.h"
 
 Webserver webserver;
@@ -71,6 +72,8 @@ void Webserver::handleClient()
     EthernetClient client = server.available();
     if (client) {
         DEBUGP_LN("new client");
+        client.setTimeout(200); // Verkürzt readStringUntil() von 1000 ms auf 200 ms!
+        unsigned long clientStartMs = millis();
         String currentLine = "";
         String url = "";
         String ressource = "";
@@ -81,6 +84,10 @@ void Webserver::handleClient()
 
         method = METHOD_ANY;
         while (client.connected()) {
+            if (millis() - clientStartMs > 1500) { // Hartes Limit: max. 1,5 Sekunden!
+                DEBUGP_LN("HTTP client timeout!");
+                break;
+            }
             if (client.available()) {
                 currentLine = client.readStringUntil('\n');
                 DEBUGP_VAR(currentLine);
@@ -354,7 +361,7 @@ void Webserver::print_system_A(EthernetClient &client)
     print_date(client, buf);
     strftime(buf, sizeof(buf), TIME_PATTERN_WEB, &now);
     print_time(client, buf);
-    print_mem_info(client, panel.freeRam(), 0);
+    print_mem_info(client, panel.freeStack(), panel.freeHeap());
     print_syslog_level(client, settings.app.syslog_level);
     print_save_settings(client);
     print_reset(client);
@@ -416,9 +423,11 @@ void Webserver::drawGraph(Print &client, bool sdcard_mounted)
 
     // send a standard http response header
   // the connection will be closed after completion of the response
-  client.PRINT_LN("HTTP/1.1 200 OK\n"
-                  "Content-Type: image/svg+xml\n"
-                  "Connection: close\n");
+  client.PRINT("HTTP/1.1 200 OK\r\n"
+               "Content-Type: image/svg+xml\r\n"
+               "Cache-Control: no-cache, no-store, must-revalidate\r\n"
+               "Connection: close\r\n"
+               "\r\n");
 
   client.PRINT("<svg xmlns='http://www.w3.org/2000/svg' version='1.1' width='740' height='420'>\n");
   client.PRINT("<rect width='740' height='420' fill='rgb(245, 245, 245)' stroke-width='4' stroke='black' />\n");
@@ -499,6 +508,7 @@ void Webserver::drawGraph(Print &client, bool sdcard_mounted)
   while (false == readline(&file, line, sizeof(line), &len)) {
       if (len != 0){
           DEBUGP_VAR_LN(line);
+          wdt_reset();
           graph_read_state = RD_STATE_NONE;
           
           token = strtok(line, ":");
@@ -515,13 +525,17 @@ void Webserver::drawGraph(Print &client, bool sdcard_mounted)
           } else { goto invalid_line_error; }
           if(token != NULL) {
               graph_read_state = RD_STATE_T1_INT;
+              bool is_neg = (token[0] == '-'); // Merken, ob ein Minuszeichen davor steht!
               b_t1_int = strtol(token, NULL, 10);
               token = strtok(NULL, ";");
-          } else { goto invalid_line_error; }
-          if(token != NULL) {
-              graph_read_state = RD_STATE_T1_DEC;
-              b_t1_dec = strtol(token, NULL, 10);
-              token = strtok(NULL, ".");
+              if(token != NULL) {
+                  graph_read_state = RD_STATE_T1_DEC;
+                  b_t1_dec = strtol(token, NULL, 10);
+                  if (is_neg) {
+                      b_t1_dec = -b_t1_dec; // Nachkommastelle auch negativ machen!
+                  }
+                  token = strtok(NULL, ".");
+              } else { goto invalid_line_error; }
           } else { goto invalid_line_error; }
           if(token != NULL) {
               graph_read_state = RD_STATE_P_INT;
@@ -556,12 +570,16 @@ void Webserver::drawGraph(Print &client, bool sdcard_mounted)
           if(token != NULL) {
               graph_read_state = RD_STATE_T2_INT;
               b_t2_int = strtol(token, NULL, 10);
+              bool is_neg = (token[0] == '-'); // Merken, ob ein Minuszeichen davor steht!
               token = strtok(NULL, ";");
-          } else { goto invalid_line_error; }
-          if(token != NULL) {
-              graph_read_state = RD_STATE_T2_DEC;
-              b_t2_dec = strtol(token, NULL, 10);
-              token = strtok(NULL, ";");
+              if(token != NULL) {
+                  graph_read_state = RD_STATE_T2_DEC;
+                  b_t2_dec = strtol(token, NULL, 10);
+                  if (is_neg) {
+                      b_t2_dec = -b_t2_dec; // Nachkommastelle auch negativ machen!
+                  }
+                  token = strtok(NULL, ";");
+              } else { goto invalid_line_error; }
           } else { goto invalid_line_error; }
           if(token != NULL) {
               graph_read_state = RD_STATE_LIGHT1;
@@ -604,12 +622,9 @@ void Webserver::drawGraph(Print &client, bool sdcard_mounted)
               {
               case TEMPERATURE1:
               {
-                  int a_t1, b_t1;
-                  if (a_t1_int >= 0) a_t1 = a_t1_int * 5 + a_t1_dec / 20;
-                  else a_t1 = a_t1_int * 5 - a_t1_dec / 20;
-                  if (b_t1_int >= 0) b_t1 = b_t1_int * 5 + b_t1_dec / 20;
-                  else b_t1 = b_t1_int * 5 - b_t1_dec / 20;
-                  
+                  int a_t1 = a_t1_int * 5 + a_t1_dec / 20;
+                  int b_t1 = b_t1_int * 5 + b_t1_dec / 20;
+
                   sprintf(buffer, "<line x1='%d' y1='%d' x2='%d' y2='%d' stroke='red'/>\n",
                           (a_hour * 30) + (a_minute/2) + 10,
                           250 - a_t1 + 10,
@@ -666,11 +681,8 @@ void Webserver::drawGraph(Print &client, bool sdcard_mounted)
               break;
               case TEMPERATURE2:
               {
-                  int a_t2, b_t2;
-                  if (a_t2_int >= 0) a_t2 = a_t2_int * 5 + a_t2_dec / 20;
-                  else a_t2 = a_t2_int * 5 - a_t2_dec / 20;
-                  if (b_t2_int >= 0) b_t2 = b_t2_int * 5 + b_t2_dec / 20;
-                  else b_t2 = b_t2_int * 5 - b_t2_dec / 20;
+                  int a_t2 = a_t2_int * 5 + a_t2_dec / 20;
+                  int b_t2 = b_t2_int * 5 + b_t2_dec / 20;
                   
                   sprintf(buffer, "<line x1='%d' y1='%d' x2='%d' y2='%d' stroke='red'/>\n",
                           (a_hour * 30) + (a_minute/2) + 10,

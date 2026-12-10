@@ -62,15 +62,33 @@ void ControlPanel::run()
     }
 }
 
+extern int __heap_start;
+extern char *__brkval;
+
 // gibt den freien Speicherbereich zwischen Stack und Heap zurück!
-int ControlPanel::freeRam()
+int ControlPanel::freeStack()
 {
-
-    extern int __heap_start;
-    extern char *__brkval;
-
     int v;                      // locale Variablen liegen am Stack!
 
     return (int) &v - (__brkval == 0 ? (int) &__heap_start : (int) __brkval);
+}
 
+struct __freelist {
+  size_t sz;
+  struct __freelist *nx;
+};
+extern struct __freelist *__flp;
+
+// Gesamter freier Heap inklusive fragmentierter Lücken
+
+int ControlPanel::freeHeap() {
+  int free_list_size = 0;
+  struct __freelist *current;
+
+  for (current = __flp; current != NULL; current = current->nx) {
+    free_list_size += 2;
+    free_list_size += (int) current->sz;
+  }
+
+  return free_list_size;
 }

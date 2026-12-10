@@ -111,21 +111,21 @@ void MWebserver::print_script(Print &client)
 void MWebserver::print_http_ok(Print &client)
 {
     client.PRINT(
-        "HTTP/1.1 200 OK\n"
-        "Content-Type: text/html\n"
-//        "Connection: close\n"
-//        "Refresh: 120\n"
-        "\n"  // !HTTP Header musst end with an empty line!
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: text/html\r\n"
+        "Cache-Control: no-cache, no-store, must-revalidate\r\n"
+        "Connection: close\r\n"
+        "\r\n"  // !HTTP Header musst end with an empty line!
         );
 }
 
 void MWebserver::print_http_404(Print &client)
 {
     client.PRINT(
-        "HTTP/1.1 404 Not Found\n"
-        "Content-Type: text/plain\n"
-//        "Connection: close\n"
-        "\n"  // !HTTP Header musst end with an empty line!
+        "HTTP/1.1 404 Not Found\r\n"
+        "Content-Type: text/plain\r\n"
+        "Connection: close\r\n"
+        "\r\n"  // !HTTP Header musst end with an empty line!
         );
 }
 
@@ -139,8 +139,8 @@ void MWebserver::print_header(Print &client, const char *host_name)
     print_style(client);
     print_script(client);
     client.PRINT(
-        "</head>\n"
         "<meta http-equiv='refresh' content='120'/>\n"
+        "</head>\n"
         "<title>"
         );
     client.PRINT_VAR(host_name);

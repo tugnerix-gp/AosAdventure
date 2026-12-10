@@ -17,6 +17,7 @@
 #error Architecture not supported! 
 #endif
 
+
  // Telnet listens on port 23
 #define TCP_TELNET_PORT 23
 
@@ -29,7 +30,7 @@ private:
     WiFiServer server;
 #endif
     bool server_started = false;
-
+    
     void addCommands();
     void handleClient();
 

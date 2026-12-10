@@ -1,4 +1,5 @@
 #include <Flags.h>
+#include <stdlib.h>
 #include "Modules.h"
 
 ControlPanel panel;
@@ -52,40 +53,28 @@ void ControlPanel::run()
         if (button1.pressed()) {
             button1_state_pressed = true;
             DEBUGP_LN("Button 1 pressed");
-            if (dc_mot_start){
-                dc_motor.stop();
-                dc_mot_start = false;
-            } else {
-                if (dc_mot_dir){
-                    dc_motor.backward(poti_val/4);
-                } else {
-                    dc_motor.forward(poti_val/4);
-                }
-                dc_mot_start = true;
-            }
+            panel.ok_on();
         }
         if (button1.released()) {
             button1_state_pressed = false;
             DEBUGP_LN("Button 1 released");
+            panel.ok_off();
         }
 
         button2.update();
         if (button2.pressed()) {
             button2_state_pressed = true;
             DEBUGP_LN("Button 1 pressed");
-            if (dc_mot_dir)
-                dc_mot_dir = false;
-            else
-                dc_mot_dir = true;
+            panel.ok_blink();
         }
         if (button2.released()) {
             button2_state_pressed = false;
             DEBUGP_LN("Button 1 released");
+            panel.ok_off();
         }
 
         poti_val = analogRead(POTENTIOMETER);
-        rc_servo.set(poti_val);
-        
+       
         if (Flags::get(dflags, D_FLAG_ERROR_BLINK)) {
             // if the LED is off turn it on and vice-versa:
             if (Flags::get(dflags, D_FLAG_ERROR_STATE)) {
@@ -111,17 +100,35 @@ void ControlPanel::run()
         }
 }
 
+extern int __heap_start;
+extern char *__brkval;
+
 // gibt den freien Speicherbereich zwischen Stack und Heap zurück!
-int ControlPanel::freeRam()
+int ControlPanel::freeStack()
 {
-
-    extern int __heap_start;
-    extern char *__brkval;
-
     int v;                      // locale Variablen liegen am Stack!
 
     return (int) &v - (__brkval == 0 ? (int) &__heap_start : (int) __brkval);
+}
 
+struct __freelist {
+  size_t sz;
+  struct __freelist *nx;
+};
+extern struct __freelist *__flp;
+
+// Gesamter freier Heap inklusive fragmentierter Lücken
+
+int ControlPanel::freeHeap() {
+  int free_list_size = 0;
+  struct __freelist *current;
+
+  for (current = __flp; current != NULL; current = current->nx) {
+    free_list_size += 2;
+    free_list_size += (int) current->sz;
+  }
+
+  return free_list_size;
 }
 
 

@@ -33,7 +33,8 @@ class ControlPanel : public Task
 
     ControlPanel();
     void setup();
-    int freeRam();
+    int freeStack();
+    int freeHeap();
 
     void error_on();
     void error_off();
