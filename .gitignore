@@ -1,0 +1,22 @@
+# zur Laufzeit angelegte Verzeichnisse
+
+# Linux-Systemdateien
+.directory
+.Trash-*
+*~
+
+# Allgemeine Backups und temporäre Dateien von Editoren
+*.bak
+*.tmp
+*.log
+*.swp
+
+# Falls du IDEs wie VS Code oder IntelliJ nutzt
+.vscode/
+.idea/
+
+# Arduino & Mikrocontroller spezifisch
+build/
+.pio/
+*secrets.h
+
