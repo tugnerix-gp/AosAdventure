@@ -111,7 +111,7 @@ void Follower::line_change(enum LS_STATE line_state, int16_t pos)
     default:
     {
         stop();
-        PANIK(E_NUM_LF);
+        MOS_FATAL(E_NUM_LF);
         break;
     }   
     }

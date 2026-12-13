@@ -23,7 +23,7 @@ enum HCOM_STATE {
     HCOM_STATE_EXEC_EVENT
 };
 
-class Hcom : public HcomHandler, public Task, public EventQueue
+class Hcom : public HcomHandler, public Task, public EventQueue<8>
 {
 private:
     int16_t light_1[INTEGRAL_RANGE];   // x/1024

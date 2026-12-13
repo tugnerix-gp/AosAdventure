@@ -12,16 +12,31 @@
 #define MY_TZ "CET-1CEST,M3.5.0/02,M10.5.0/03"
 
 
+volatile bool NTP_time_updated = false;
+
+// im Callback nicht auf die SD Karte schreiben!
+// Callback so schnell wie möglich verlassen!
 void NTP_time_set()
 {
-    time_t now = time(nullptr);
-    if (SYSLOGP_INFO){
-        SYSLOGP("NTP set time: ");
-        SYSLOGP_VAR(ctime(&now));
-        SYSLOGP_END;
-    }
+    NTP_time_updated = true;
 }
 
+void NtpClient::handle_log()
+{
+    if (NTP_time_updated) {
+        NTP_time_updated = false;
+        if (SYSLOGP_INFO){
+            time_t now = time(nullptr);
+            struct tm timeinfo;
+            localtime_r(&now, &timeinfo);
+            char timeStr[25];
+            strftime(timeStr, sizeof(timeStr), "%Y-%m-%d %H:%M:%S", &timeinfo);
+            SYSLOGP("NTP set time: ");
+            SYSLOGP_VAR(timeStr);
+            SYSLOGP_END;
+        }
+    }
+}
 
 void NtpClient::setup()
 {

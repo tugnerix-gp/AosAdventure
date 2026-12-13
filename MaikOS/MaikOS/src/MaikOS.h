@@ -61,10 +61,12 @@
 #endif
 
 #define SLOW_BAUD_RATE 9600
+#define ESP_BAUD_RATE 74880
+#define FAST_BAUD_RATE 115200
+
 // Software Serial Baud Rate for max Arduino UNO and MEGA (16MHz)
 // because of software timing don't go over 9600 
-#define SOFT_BAUD_RATE 9600
-#define FAST_BAUD_RATE 115200
+#define SOFT_BAUD_RATE SLOW_BAUD_RATE
 
 
 

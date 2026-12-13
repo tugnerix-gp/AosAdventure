@@ -35,7 +35,7 @@ Error::error(int num)
 void Error::fatal(int num)
 {
     panel.error_on();
-    WDT_TRIGGER();
+    MOS_WDT_RESET();
     if (SYSLOGP_FATAL){
         SYSLOGP_VAR(num);
         SYSLOGP_END;
@@ -55,7 +55,7 @@ void Error::fatal(int num)
 void Error::reset()
 {
     panel.error_on();
-    WDT_TRIGGER();
+    MOS_WDT_RESET();
     if (SYSLOGP_INFO){
         SYSLOGP("RESET");
         SYSLOGP_END;
@@ -76,7 +76,7 @@ void Error::reset()
 #endif
 }
 
-void Error::wdt_trigger()
+void Error::mos_wdt_reset()
 {
 #if !defined DEBUG_VERSION
     wdt_reset();

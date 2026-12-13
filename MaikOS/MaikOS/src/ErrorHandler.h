@@ -6,10 +6,14 @@
 #define E_NUM_APP        100
 
 // do not use __FILE__ __LINE__ to save resources
-#define ERROR(n)        maik.err->error(n)
-#define PANIK(n)        maik.err->fatal(n)
-#define RESET()         maik.err->reset()
-#define WDT_TRIGGER()   maik.err->wdt_trigger()
+#define MOS_ERROR(n)        maik.err->error(n)
+#define MOS_FATAL(n)        maik.err->fatal(n)
+#define MOS_RESET()         maik.err->reset()
+#ifdef DEBUG_VERSION
+    #define MOS_WDT_RESET() ((void)0)
+#else
+    #define MOS_WDT_RESET() maik.err->mos_wdt_reset()
+#endif
 
 enum SYS_E_NUM {
     E_NUM_OK = E_NUM_SYS,
@@ -39,7 +43,17 @@ class ErrorHandler {
     virtual void error(int num) = 0;
     virtual void fatal(int num) = 0;
     virtual void reset() = 0;
-    virtual void wdt_trigger() = 0;
+    virtual void mos_wdt_reset() = 0;
+
+    /* benutze nicht abort() oder exit(0) von der C Bibliothek
+     */
+    void mos_abort()
+    {
+        // Warten auf den WDT 
+        while (1) {
+            asm volatile ("nop"); // Wegoptimierung verhindern
+        }
+    }
 };
 
 

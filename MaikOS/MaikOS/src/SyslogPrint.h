@@ -3,7 +3,7 @@
 
 #include "DebugPrint.h"
 
-// Use allways this Macros!
+// Use allways these Macros!
 
 // set SERIAL_SYSLOG for your needs!
 #ifdef DEBUG_VERSION

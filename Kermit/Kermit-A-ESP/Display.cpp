@@ -28,6 +28,6 @@ void Display::run()
     if (serializeJson(doc, buf, sizeof(buf))) {
         mqttclient.publish("outside", buf);
     } else {
-        ERROR(E_NUM_SERIALIZE);
+        MOS_ERROR(E_NUM_SERIALIZE);
     }
 }

@@ -13,16 +13,24 @@
 
 // local debug switch: 
 // if DEBUG_VERSION and DEBUG are defined
-// and DEBUGP is used
+// DEBUGP is used
 
 
 #ifdef DEBUG_VERSION
+#define USE_ASSERT
+#define LOG_PRINT
 #ifdef DEBUG
 #define DEBUG_PRINT
 #endif
+#else
+// ASSERT in Release Versionen immer auch einschalten, erleichtert die Fehlersuche
+#define USE_ASSERT
+// LOG_PRINT nur im Bedarfsfall für RELEASE Versionen einschalten,
+// geht nicht mit nativen USB Boards ohne USB Kabel. 
+//#define LOG_PRINT
 #endif
 
-#define DEBUG_BAUD_RATE SLOW_BAUD_RATE
+#define DEBUG_BAUD_RATE ESP_BAUD_RATE
 
 #ifdef DEBUG_PRINT   
 // DEBUGP ist switched on/off with DEBUG switch per .c file for debug version.
@@ -44,9 +52,14 @@
 //#define DEBUG_PRINTF(...)
 #endif
 
-#ifdef DEBUG_VERSION
+#ifdef USE_ASSERT
+#define ASSERT(x, n)  do { if (!(x)) maik.err->fatal(n); } while(0)
+#else
+#define ASSERT(x, n)
+#endif
+
+#ifdef LOG_PRINT
 // LOGP is switched on for debug version
-#define ASSERT(x, n)   { if (!(x)) maik.err->fatal(n); }
 #define LOGP(txt)  Serial.print(F(txt))
 #define LOGP_LN(txt)  Serial.println(F(txt))
 #define LOGP_VAR(var)  Serial.print(var)
@@ -56,7 +69,6 @@
 //#define LOG_PRINTF(...)  Serial.printf(__VA_ARGS__)
 #else
 // LOGP is switched off for release version
-#define ASSERT(x, n)
 #define LOGP(txt)
 #define LOGP_LN(txt)
 #define LOGP_VAR(var)

@@ -174,7 +174,7 @@ void LineSensor::line_change()
     }
     default:
     {
-        PANIK(E_NUM_LS);
+        MOS_FATAL(E_NUM_LS);
         break;
     }
     }

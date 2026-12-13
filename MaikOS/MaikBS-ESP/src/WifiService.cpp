@@ -115,7 +115,7 @@ void WIFI_Service::connect()
             }
             if (ip == IPAddress(0,0,0,0)){
                 link = false;
-                PANIK(E_NUM_NET);
+                MOS_FATAL(E_NUM_NET);
             }
         }
     }

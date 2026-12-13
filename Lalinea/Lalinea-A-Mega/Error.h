@@ -11,7 +11,7 @@ public:
     void error(int num);
     void fatal(int num);
     void reset();
-    void wdt_trigger();
+    void mos_wdt_reset();
 
 };
 

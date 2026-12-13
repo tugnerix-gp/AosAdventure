@@ -6,9 +6,10 @@
 #include "Error.h"
 
 /*
- * abort() und exit() sperren Interrupts und verbleiben in einer Endlosschleife 
- * im Release Code wird durch den WDT ein Reset ausgeführt!
- * im Debug Code muss für einen Reset die reset() funktion aufgerufen werden 
+ * abort() vom ErrorHandler.h sperrt Interrupts und bleibt in einer Endlosschleife.
+ * 
+ * in Release Version wird durch den WDT ein Reset ausgeführt!
+ * in Debug Version ist kein WDT aktiv und es wird an den reset_vector gesprungen.  
  */
 
 
@@ -33,7 +34,7 @@ Error::error(int num)
  */
 void Error::fatal(int num)
 {
-    WDT_TRIGGER();
+    MOS_WDT_RESET();
     if (SYSLOGP_FATAL){
         SYSLOGP("num = ");
         SYSLOGP_VAR(num);
@@ -44,7 +45,8 @@ void Error::fatal(int num)
     // close sd card file!
     syslog.cleanup();
     // Interrupts disabled
-    abort(); // endless loop, wdt reset
+    noInterrupts();
+    mos_abort(); // endless loop, wdt reset
 }
 
 /* RELEASE mode: WDT will reset the board
@@ -52,7 +54,7 @@ void Error::fatal(int num)
  */
 void Error::reset()
 {
-    WDT_TRIGGER();
+    MOS_WDT_RESET();
     if (SYSLOGP_INFO){
         SYSLOGP("RESET");
         SYSLOGP_END;
@@ -67,12 +69,13 @@ void Error::reset()
     // close sd card file!
     syslog.cleanup();
     // Interrupts disabled
-    exit(0);   // endless loop, wdt reset                 
+    noInterrupts();
+    mos_abort();   // endless loop, wdt reset                 
 #endif
 }
 
 
-void Error::wdt_trigger()
+void Error::mos_wdt_reset()
 {
 #if !defined DEBUG_VERSION
     wdt_reset();

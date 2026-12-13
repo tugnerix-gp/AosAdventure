@@ -46,6 +46,6 @@ void setup(void) {
 }
 
 void loop(void) {
-    wdt_reset();
+    MOS_WDT_RESET();
     mgui.loop();
 }

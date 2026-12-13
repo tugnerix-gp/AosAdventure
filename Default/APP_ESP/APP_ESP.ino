@@ -16,20 +16,23 @@
 #include "Modules.h"
 
 void setup(void) {
+    pinMode(CS_SDCARD, OUTPUT);  digitalWrite(CS_SDCARD, HIGH); // Disable CS
+    Serial.begin(DEBUG_BAUD_RATE);
+#ifdef DEBUG_VERSION
+#warning DEBUG Version
+    Serial.setDebugOutput(true);
     delay(3000); // wait for serial output completly
+#else
+#warning RELEASE Version
+    Serial.setDebugOutput(false);
+#endif
+
+    LOGP_LN("\n-------------RESET----------------\n");
+
     maik.setup(&error);
     maik_sd.setup(&sdcard, &syslog);
     maik_net.setup(&network, &mqttclient);
     panel.setup();
-    Serial.begin(DEBUG_BAUD_RATE);
-    Serial.setDebugOutput(false);
-    LOGP_LN("\n-------------RESET----------------\n");
-
-#ifdef DEBUG_VERSION
-#warning DEBUG Version
-#else
-#warning RELEASE Version
-#endif    
 
     sdcard.setup();
     yield();
@@ -68,6 +71,7 @@ void loop(void) {
     panel.loop();
     yield(); 
     network.loop();
+    ntpclient.handle_log();
     yield();
     webserv.loop();
     yield(); 

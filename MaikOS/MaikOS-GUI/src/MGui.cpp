@@ -171,7 +171,7 @@ void MGui::set_screen(MScreen *screen)
         this->screen=screen;
         screen->draw();
     } else {
-        ERROR(E_NUM_NULL);
+        MOS_ERROR(E_NUM_NULL);
     }
 }
 

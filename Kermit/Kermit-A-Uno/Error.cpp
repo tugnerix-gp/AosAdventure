@@ -5,14 +5,14 @@
 #include "Kermit-Sensor.h"
 #include "ControlPanel.h"
 
-Error error;
-
 /*
- * abort() und exit() sperren Interrupts und verbleiben in einer Endlosschleife 
- * im Release Code wird durch den WDT ein Reset ausgeführt!
- * im Debug Code muss für einen Reset die reset() funktion aufgerufen werden 
+ * mos_abort() vom ErrorHandler.h bleibt in einer Endlosschleife.
+ * 
+ * in Release Version wird durch den WDT ein Reset ausgeführt!
+ * in Debug Version ist kein WDT aktiv und es wird an den reset_vector gesprungen.  
  */
 
+Error error;
 
 static void (*reset_vector)(void) = 0;    // declare reset fuction at address 0
 
@@ -23,6 +23,7 @@ Error::error(int num)
     panel.error_on();
     LOGP("ERR ");
     LOGP_VAR_LN(num);
+    delay(1000);
     panel.error_off();
 }
 
@@ -31,14 +32,15 @@ Error::error(int num)
  */
 void Error::fatal(int num)
 {
-    WDT_TRIGGER();
+    MOS_WDT_RESET();
     panel.error_on();
     LOGP("PANIK ");
     LOGP_VAR_LN(num);
     // give time to write log
     delay(1000);
     // Interrupts disabled
-    abort(); // endless looop
+    noInterrupts();
+    mos_abort(); // endless looop
 }
 
 /* RELEASE mode: WDT will reset the board
@@ -46,7 +48,7 @@ void Error::fatal(int num)
  */
 void Error::reset()
 {
-    WDT_TRIGGER();
+    MOS_WDT_RESET();
     panel.error_on();
     LOGP_LN("RESET");
     // give time to write log
@@ -57,12 +59,13 @@ void Error::reset()
     reset_vector();
 #else
     // Interrupts disabled
-    exit(0);   // endless loop                 
+    noInterrupts();
+    mos_abort();   // endless loop, wdt reset                 
 #endif
 }
 
 
-void Error::wdt_trigger()
+void Error::mos_wdt_reset()
 {
 #if !defined DEBUG_VERSION
     wdt_reset();

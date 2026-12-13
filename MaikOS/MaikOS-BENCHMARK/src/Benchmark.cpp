@@ -71,7 +71,7 @@ unsigned long Benchmark::prime_int (bint_t p, bint_t *count, Print *ps)
             }
             if (++t >= 1000){
                 t = 0;
-                WDT_TRIGGER();
+                MOS_WDT_RESET();
             }
         }
         if (found){
@@ -109,7 +109,7 @@ unsigned long Benchmark::prime_long (blong_t p, blong_t *count, Print *ps)
             }
             if (++t >= 1000){
                 t = 0;
-                WDT_TRIGGER();
+                MOS_WDT_RESET();
             }
         }
         if (found){
@@ -313,7 +313,7 @@ unsigned long Benchmark::mandelbrot_float(
         color[2] = (k << 1);
         file.write(color, sizeof(color));
       };
-      WDT_TRIGGER();
+      MOS_WDT_RESET();
     }
   }
   file.flush();
@@ -442,7 +442,7 @@ unsigned long Benchmark::mandelbrot_double(
         color[2] = (k << 1);
         file.write(color, sizeof(color));
       };
-      WDT_TRIGGER();
+      MOS_WDT_RESET();
     }
   }
   file.flush();

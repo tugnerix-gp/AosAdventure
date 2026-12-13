@@ -81,7 +81,7 @@ void Settings::eeprom_clear()
     LOGP("Clear EEPROM ... ");
     for (unsigned int i = 0 ; i < EEPROM.length() ; i++) {
         EEPROM.write(i, 0);
-        WDT_TRIGGER();
+        MOS_WDT_RESET();
     }
     LOGP_LN("done!");
 }

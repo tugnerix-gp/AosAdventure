@@ -382,7 +382,7 @@ static void wr_help(String path) {
             shell.PRINT_VAR((char)c);
             dest.write(c);
         } else {
-            WDT_TRIGGER();
+            MOS_WDT_RESET();
             delay(1000);
         }
     }
@@ -510,27 +510,27 @@ static int format(int argc, char **argv)
     sectorBuffer = (uint8_t*)malloc(512);
 
     if (!sectorBuffer){
-        ERROR(E_NUM_MEM);
+        MOS_ERROR(E_NUM_MEM);
         goto error1;
     }
 
     // Select and initialize proper card driver.
     m_card = cardFactory.newCard(*(maik_sd.sdcard->config));
     if (!m_card || m_card->errorCode()) {
-        ERROR(E_NUM_SD_CARD);
+        MOS_ERROR(E_NUM_SD_CARD);
         goto error2;
     }
 
     cardSectorCount = m_card->sectorCount();
     if (!cardSectorCount) {
-        ERROR(E_NUM_SD_CARD);
+        MOS_ERROR(E_NUM_SD_CARD);
         goto error2;
     }
 
     rtn = fatFormatter.format(m_card, sectorBuffer, &shell);
 
     if (!rtn) {
-        ERROR(E_NUM_SD_CARD);
+        MOS_ERROR(E_NUM_SD_CARD);
         goto error2;
     }
 

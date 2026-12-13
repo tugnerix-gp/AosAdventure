@@ -4,8 +4,8 @@
 
 static int reset(int argc, char **argv) {
     if (argc >= 2){
-        if (argv[1][0] == 'a') PANIK(E_NUM_FAIL);
-        else if (argv[1][0] == 'e') ERROR(E_NUM_FAIL);
+        if (argv[1][0] == 'a') MOS_FATAL(E_NUM_FAIL);
+        else if (argv[1][0] == 'e') MOS_ERROR(E_NUM_FAIL);
         else if (argv[1][0] == 'w') {
             for(int i = 0; i < 16; ++i){
                 shell.PRINT_VAR(i);
@@ -20,7 +20,7 @@ static int reset(int argc, char **argv) {
                 "w(watchdog)");
         }
     } else {
-        RESET();
+        MOS_RESET();
     }
     return 0;
 }

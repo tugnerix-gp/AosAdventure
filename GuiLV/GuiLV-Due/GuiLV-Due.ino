@@ -61,7 +61,7 @@ void setup() {
 }
 
 void loop() {
-  WDT_TRIGGER();
+  MOS_WDT_RESET();
   panel.loop();
   network.loop();
   webserver.loop();

@@ -52,7 +52,7 @@ void ETH_Service::check_ip()
                 SYSLOGP_VAR(IP_Address::toString(ip).c_str());
                 SYSLOGP_END;
             }
-            PANIK(E_NUM_NET);
+            MOS_FATAL(E_NUM_NET);
         }
         return;
     }
@@ -110,7 +110,7 @@ void ETH_Service::check_connection()
         }
         if (reconnect_counter++ > RECONNECT_COUNTER){
             reconnect_counter = 0;
-            PANIK(E_NUM_NET);
+            MOS_FATAL(E_NUM_NET);
         }
         break;
     }

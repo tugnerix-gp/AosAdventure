@@ -12,9 +12,10 @@ struct TaskEvent {
     uint8_t param;
 };
 
+template <size_t SIZE = 8>
 class EventQueue {
 private:
-    CircularBuffer<TaskEvent, 8> buffer;
+    CircularBuffer<TaskEvent, SIZE> buffer;
     TaskEvent current_event = {TASK_EVENT_NONE, 0};
 
 protected:

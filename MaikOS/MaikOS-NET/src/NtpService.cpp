@@ -71,13 +71,13 @@ void NTP_Service::run()
         }
         if (running){
             bool updated;
-            WDT_TRIGGER();
+            MOS_WDT_RESET();
             if (is_time_set){
                 updated = ntp.update();
             } else {
                 updated = ntp.forceUpdate();
             }
-            WDT_TRIGGER();
+            MOS_WDT_RESET();
             if (updated){
                 unsigned long epoch = ntp.getEpochTime(); // UNIX time UTC
                 set_time(epoch, is_time_set);

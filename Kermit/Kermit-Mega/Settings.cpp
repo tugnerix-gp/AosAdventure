@@ -158,7 +158,7 @@ bool Settings::sd_write()
 
     // open or create file - truncate existing file.
     if (!file.open("set.jsn", O_WRONLY | O_CREAT | O_TRUNC)) {
-        ERROR(E_NUM_OPEN);
+        MOS_ERROR(E_NUM_OPEN);
         LOGP_LN("SD settings write: fail");
         return false;
     }
@@ -178,7 +178,7 @@ bool Settings::sd_read()
 
     // open file.
     if (!file.open("set.jsn", O_RDONLY)) {
-        ERROR(E_NUM_OPEN);
+        MOS_ERROR(E_NUM_OPEN);
         goto error1;
     }
 
@@ -254,7 +254,7 @@ bool Settings::fromJson(Stream& input)
     if (error) {
         LOGP("Json E: ");
         LOGP_VAR_LN(error.f_str());
-        ERROR(E_NUM_DESERIALIZE);
+        MOS_ERROR(E_NUM_DESERIALIZE);
         return false;
     }
 
@@ -272,7 +272,7 @@ void Settings::eeprom_clear()
     LOGP_LN("Clear EEPROM!");
     for (unsigned int i = 0 ; i < EEPROM.length() ; i++) {
         EEPROM.write(i, 0);
-        WDT_TRIGGER();
+        MOS_WDT_RESET();
     }
     LOGP_LN("Clear EEPROM done!");
 }

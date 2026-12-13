@@ -7,10 +7,10 @@
 class NtpClient
 {
   private:
-
+    
   public:
-
     void setup();
+    void handle_log();
 };
 
 

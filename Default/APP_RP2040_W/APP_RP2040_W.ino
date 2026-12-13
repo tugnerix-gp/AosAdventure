@@ -60,7 +60,7 @@ void setup(void) {
 }
 
 void loop(void) {
-    WDT_TRIGGER();
+    MOS_WDT_RESET();
     panel.loop();
     yield(); 
     network.loop();

@@ -279,7 +279,7 @@ void InfraredReceiver::loop()
 	}
 	default:
 	{
-		PANIK(E_NUM_IR);
+		MOS_FATAL(E_NUM_IR);
 		break;
 	}
 	}

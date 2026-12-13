@@ -7,20 +7,23 @@
 #include "ShellCommands.h"
 
 void setup(void) {
+    pinMode(CS_SDCARD, OUTPUT);  digitalWrite(CS_SDCARD, HIGH); // Disable CS
+    Serial.begin(DEBUG_BAUD_RATE);
+#ifdef DEBUG_VERSION
+#warning DEBUG Version
+    Serial.setDebugOutput(true);
     delay(3000); // wait for serial output completly
+#else
+#warning RELEASE Version
+    Serial.setDebugOutput(false);
+#endif
+
+    LOGP_LN("\n------------RESET---------------\n");
+
     maik.setup(&error);
     maik_sd.setup(&sdcard, &syslog);
     maik_net.setup(&network, &mqttclient);
     panel.setup();
-    Serial.begin(DEBUG_BAUD_RATE);
-    Serial.setDebugOutput(false);
-    LOGP_LN("\n------------RESET---------------\n");
-
-#ifdef DEBUG_VERSION
-#warning DEBUG Version
-#else
-#warning RELEASE Version
-#endif
 
     SoftSerial.begin(SOFT_BAUD_RATE,
                      EspSoftwareSerial::SWSERIAL_8N1,
@@ -70,6 +73,7 @@ void loop(void) {
     hcom.loop();
     yield(); 
     network.loop();
+    ntpclient.handle_log();
     yield();
     webserver.loop();
     yield(); 

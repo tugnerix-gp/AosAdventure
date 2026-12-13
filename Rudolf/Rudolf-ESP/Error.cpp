@@ -36,8 +36,8 @@ void Error::fatal(int num)
     // give time to print log
     delay(1000);
 #ifdef DEBUG_VERSION
-    // disable Interrupts
-    noInterrupts();
+    // Interrupts nicht sperren damit Software WDT einen Stack Trace auslösen kann.
+    //noInterrupts();
     for(;;);                // wdt führt reset durch
 #else
     // close SD card file
@@ -59,7 +59,7 @@ void Error::reset()
     ESP.restart();
 }
 
-void Error::wdt_trigger()
+void Error::mos_wdt_reset()
 {
     yield();
 }

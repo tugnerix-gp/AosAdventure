@@ -36,7 +36,7 @@ static void data_received(char *topic, byte * payload, unsigned int length)
         DEBUGP("domain = ");
         DEBUGP_VAR_LN(domain);
         if (strcmp(clients_net.mqtt_domain, domain) != 0){
-            ERROR(E_NUM_MQTT_DOMAIN);
+            MOS_ERROR(E_NUM_MQTT_DOMAIN);
             goto end;
         }
     } else
@@ -128,9 +128,9 @@ void MQTT_Service::connect()
         SYSLOGP_END;
     }
  
-    WDT_TRIGGER();
+    MOS_WDT_RESET();
     bool connected = client.connect(client_id.c_str()); 
-    WDT_TRIGGER();
+    MOS_WDT_RESET();
     if (connected) {
         if (SYSLOGP_INFO){
             SYSLOGP("MQTT -> ");
@@ -187,7 +187,7 @@ void MQTT_Service::publish(const char* msg, const char* payload)
             topic = String(clients_net.mqtt_domain) + F("/" APP_NAME "/") +
                 String(clients_net.mqtt_dev_id) + F("/") + msg;
             if (client.publish(topic.c_str(), payload) == false){
-                ERROR(E_NUM_MQTT_PUBLISH);
+                MOS_ERROR(E_NUM_MQTT_PUBLISH);
             }
         }
     }

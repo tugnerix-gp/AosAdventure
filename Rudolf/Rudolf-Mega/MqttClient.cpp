@@ -55,7 +55,7 @@ void MqttClient::control(byte * payload, unsigned int length)
 
     // Test if parsing succeeds.
     if (error) {
-        ERROR(E_NUM_DESERIALIZE);
+        MOS_ERROR(E_NUM_DESERIALIZE);
         DEBUGP_VAR_LN(error.f_str());
         return;
     }

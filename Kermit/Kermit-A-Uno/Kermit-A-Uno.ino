@@ -9,53 +9,49 @@
 
 
 void setup() {
-  maik.setup(&error);
-  panel.setup();
-
-  // Open serial communications and wait for port to open:
-  Serial.begin(DEBUG_BAUD_RATE);
-  while (!Serial) {
-    ; // wait for serial port to connect. Needed for native USB port only
-  }
-
-  LOGP_LN("\n------------------------\n");
-  LOGP_LN(APP_INFO_STR);
-
+    wdt_disable();           // 16-ms-Notfall-Timer vom Reset stoppen
 #ifdef DEBUG_VERSION
-#warning DEBUG Version
-  LOGP_LN("WDT disable");
-  wdt_disable();
+#warning DEBUG Version (WDT disabled)
 #else
-#warning RELEASE Version
-  LOGP_LN("WDT enable");
-  // Bootloader muss bei manchen Boards geflashed werden!
-  // Bootloader muss den WDT ausschalten,
-  // sonst belibt der WDT bei einem Reset haengen!
-  wdt_enable(WDTO_8S);
+#warning RELEASE Version (WDT enabled: 8s)
+    // Bootloader muss bei manchen Boards geflashed werden!
+    // Bootloader muss den WDT ausschalten,
+    // sonst bleibt der WDT bei einem Reset haengen!
+    wdt_enable(WDTO_8S);
 #endif
-  Wire.begin();
-  Wire.setWireTimeout(3000, true); // Bricht hängende I2C-Transfers nach 3 ms ab und resettet den Bus
+  
+    maik.setup(&error);
+    panel.setup();
 
-  // analog Input is floating
-  randomSeed(815);
+    // Open serial communications and wait for port to open:
+    Serial.begin(DEBUG_BAUD_RATE);
 
-  SoftSerial.begin(SOFT_BAUD_RATE);
+    LOGP_LN("\n-------RESET-----------\n");
+    LOGP_LN(APP_INFO_STR);
+    
+    Wire.begin();
+    Wire.setWireTimeout(3000, true); // Bricht hängende I2C-Transfers nach 3 ms ab und resettet den Bus
 
-  hostcom.setup();
-  relay.setup();
-  humidity.setup();
-  barometer.setup();
-  panel.error_off();
-  commands.setup();
+    // analog Input is floating
+    randomSeed(815);
 
-  LOGP_LN("Setup done!");
+    SoftSerial.begin(SOFT_BAUD_RATE);
+    
+    hostcom.setup();
+    relay.setup();
+    humidity.setup();
+    barometer.setup();
+    panel.error_off();
+    commands.setup();
+
+    LOGP_LN("Setup done!");
 }
 
 void loop() {
-  WDT_TRIGGER();
-  panel.loop();
-  humidity.loop();
-  barometer.loop();
-  hostcom.loop();
-  mshell.loop();
+    MOS_WDT_RESET();
+    panel.loop();
+    humidity.loop();
+    barometer.loop();
+    hostcom.loop();
+    mshell.loop();
 }

@@ -36,7 +36,7 @@ void WIFI_Service::printWifiStatus()
     LOGP_LN(" dBm");
     if (ip == IPAddress(0,0,0,0)){
         link = false;
-        PANIK(E_NUM_NET);
+        MOS_FATAL(E_NUM_NET);
     }
 }
 

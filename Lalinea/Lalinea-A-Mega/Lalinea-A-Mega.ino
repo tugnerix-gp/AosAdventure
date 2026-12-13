@@ -45,7 +45,7 @@ void setup() {
 }
 
 void loop() {
-  WDT_TRIGGER();
+  MOS_WDT_RESET();
   panel.loop();
   receiver.loop();
   line.loop();

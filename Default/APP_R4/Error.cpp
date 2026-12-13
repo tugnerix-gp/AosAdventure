@@ -23,7 +23,7 @@ Error::error(int num)
  */
 void Error::fatal(int num)
 {
-    WDT_TRIGGER();
+    MOS_WDT_RESET();
     LOGP("PANIK ");
     LOGP_VAR_LN(num);
     // give time to write log
@@ -37,7 +37,7 @@ void Error::fatal(int num)
  */
 void Error::reset()
 {
-    WDT_TRIGGER();
+    MOS_WDT_RESET();
 #ifdef DEBUG_VERSION
     LOGP_LN("do RESET");
     // give time to write log
@@ -52,7 +52,7 @@ void Error::reset()
 #endif
 }
 
-void Error::wdt_trigger()
+void Error::mos_wdt_reset()
 {
 #ifndef DEBUG_VERSION
     WDT.refresh();

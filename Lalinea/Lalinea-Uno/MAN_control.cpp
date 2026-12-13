@@ -101,7 +101,7 @@ void MAN_control::control(enum M_STATE state)
     }
     default:
     {
-        PANIK(E_NUM_MC);
+        MOS_FATAL(E_NUM_MC);
         break;
     }
     }

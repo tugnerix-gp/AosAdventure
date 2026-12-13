@@ -252,7 +252,7 @@ void InfraredReceiver::handle_command(uint8_t command)
         break;
     }
     default:
-        PANIK(E_NUM_IR);
+        MOS_FATAL(E_NUM_IR);
         break;
     }
 }

@@ -181,7 +181,7 @@ void ScreenGame::mandelbrot(
         color[2] = (k << 1);
         tft.drawPixel(j, i, ConvertRGB(color[2], color[1], color[0])); // draw color pixel
       };
-      WDT_TRIGGER();
+      MOS_WDT_RESET();
     }
   }
 }

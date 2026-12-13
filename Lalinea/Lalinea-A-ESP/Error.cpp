@@ -46,7 +46,7 @@ void Error::reset()
     ESP.restart();
 }
 
-void Error::wdt_trigger()
+void Error::mos_wdt_reset()
 {
     yield();
 }
