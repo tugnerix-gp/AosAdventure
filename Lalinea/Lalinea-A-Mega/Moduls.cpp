@@ -12,5 +12,5 @@ ControlPanel panel(runled_port);
 Settings settings;
 AppSettings appset;
 Hcom hcom;
-HostCom hostcom(&Serial1, &hcom);
+HostComSlave hostcom(&Serial1, &hcom);
 Encoder encoder;

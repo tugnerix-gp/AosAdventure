@@ -18,7 +18,7 @@
 #include "IR_receiver.h"
 #include "ControlPanel.h"
 #include "Settings.h"
-#include "HostCom.h"
+#include "HostComSlave.h"
 #include "Hcom.h"
 #include "Encoder.h"
 #include "MakeblockSensor.h"
@@ -36,7 +36,7 @@ extern InfraredReceiver receiver;
 extern ControlPanel panel;
 extern Settings settings;
 extern AppSettings appset;
-extern HostCom hostcom;
+extern HostComSlave hostcom;
 extern Hcom hcom;
 extern Encoder encoder;
 

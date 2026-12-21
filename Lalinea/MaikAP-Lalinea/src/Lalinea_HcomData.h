@@ -1,6 +1,9 @@
 #ifndef LALINEA_HCOM_DATA_H_
 #define LALINEA_HCOM_DATA_H_
 
+#include <MaikOS.h>
+
+#define HCOM_BAUD_RATE SOFT_BAUD_RATE
 
 enum HCOM_DATATYPE{
     HCOM_DATA_TYP_TXT,
@@ -30,7 +33,9 @@ enum HCOM_COMMAND{
     HCOM_COM_GET_SETTINGS,
     HCOM_COM_SAVE_SETTINGS,
     HCOM_COM_GET_HW_INFO,
-    HCOM_COM_GET_MEM_INFO
+    HCOM_COM_GET_MEM_INFO,
+    HCOM_COM_GET_SENSOR_VALUES,
+    HCOM_COM_OK
 };
 
 struct __attribute__ ((packed)) hw_info_msg{

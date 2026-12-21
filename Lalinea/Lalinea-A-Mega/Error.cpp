@@ -6,7 +6,7 @@
 #include "Moduls.h"
 
 /*
- * abort() und exit() sperren Interrupts und verbleiben in einer Endlosschleife 
+ * Benutze mos_abort() statt exit(0) und abort().
  * im Release Code wird durch den WDT ein Reset ausgeführt!
  * im Debug Code muss für einen Reset die reset() funktion aufgerufen werden 
  */
@@ -22,8 +22,10 @@ void
 Error::error(int num)
 {
     panel.red_on();
-    LOGP("ERR ");
+    MOS_WDT_RESET();
+    LOGP("ERR: ");
     LOGP_VAR_LN(num);
+    delay(500);
     panel.red_off();
 }
 
@@ -34,13 +36,13 @@ void Error::fatal(int num)
 {
     panel.red_on();
     MOS_WDT_RESET();
-    panel.red_on();
-    LOGP("PANIK ");
+    LOGP("PANIK: ");
     LOGP_VAR_LN(num);
     // give time to print log
     delay(1000);
     // disable interrupts
-    abort(); // endless looop
+    noInterrupts();
+    mos_abort(); // endless loop, sperrt den Interrupt nicht
 }
 
 /* RELEASE mode: WDT will reset the board
@@ -53,13 +55,12 @@ void Error::reset()
     LOGP_LN("RESET");
     // give time to print log
     delay(1000);
-#ifdef DEBUG_VERSION
     // disable interrupts
     noInterrupts();
+#ifdef DEBUG_VERSION
     reset_vector();
 #else
-    // disable interrupts
-    exit(0);   // endless loop                 
+    mos_abort();   // endless loop, sperrt den Interrupt nicht                 
 #endif
 }
 

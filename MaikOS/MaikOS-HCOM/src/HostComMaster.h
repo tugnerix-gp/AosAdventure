@@ -13,8 +13,9 @@ private:
     void run();
 
 public:
-    HostComMaster(Stream *serial, HcomHandler *handler, unsigned long interval = 20L);
+    HostComMaster(Stream *serial, HcomHandler *handler, unsigned long interval = 10L);
     bool request_com(uint8_t com);
+    bool request_data(uint8_t type, uint8_t *data, uint8_t len);
     bool is_busy() { return busy; }
 };
 

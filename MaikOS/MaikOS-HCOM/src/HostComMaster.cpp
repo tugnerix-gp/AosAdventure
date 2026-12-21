@@ -24,6 +24,23 @@ bool HostComMaster::request_com(uint8_t com)
     return send_com(com);
 }
 
+bool HostComMaster::request_data(uint8_t type, uint8_t *data, uint8_t len)
+{
+    if (busy) return false;
+    
+    // Alten Müll im RX-Puffer vor neuer Anfrage leeren
+    while (serial->available()) {
+        serial->read();
+    }
+    index_RX = 0;
+    start_found = false;
+
+    busy = true;
+    timeout_cnt = 0;
+    retry_cnt = 0;
+    return send_data(type, data, len);
+}
+
 void HostComMaster::run()
 {
     // 1. Auf Antwort vom Slave prüfen
@@ -54,7 +71,7 @@ void HostComMaster::run()
             return;
         }
 
-        if (++timeout_cnt >= 10) { // 10 * 20 ms = 200 ms Timeout pro Versuch
+        if (++timeout_cnt >= 20) { // 20 * 10 ms = 200 ms Timeout pro Versuch
             if (++retry_cnt >= 3) {
                 DEBUGP_LN("HCM->E:MAX_RETRIES");
                 busy = false;

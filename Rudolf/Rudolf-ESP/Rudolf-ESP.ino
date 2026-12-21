@@ -8,18 +8,19 @@
 #include "Controller.h"
 
 void setup(void) {
-    pinMode(CS_SDCARD, OUTPUT);  digitalWrite(CS_SDCARD, HIGH); // Disable CS
+    digitalWrite(CS_SDCARD, HIGH); // setze HIGH vor OUTPUT um Glitches zu vermeiden
+    pinMode(CS_SDCARD, OUTPUT);
     Serial.begin(DEBUG_BAUD_RATE);
 #ifdef DEBUG_VERSION
 #warning DEBUG Version
     Serial.setDebugOutput(true);
-    delay(3000); // wait for serial output completly
 #else
 #warning RELEASE Version
     Serial.setDebugOutput(false);
 #endif
+    delay(1000); // wait for serial output completly, sollte in release und debug aufgerufen werden 
 
-    LOGP_LN("\n-------------RESET----------------\n");
+    LOGP("\n\n---START---\n");
 
     maik.setup(&error);
     maik_sd.setup(&sdcard, &syslog);

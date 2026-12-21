@@ -2,8 +2,6 @@
 #define HCOM_H_
 
 #include <HcomHandler.h>
-#include <Task.h>
-
 #include "Kermit-Sensor.h"
 #include "HcomData.h"
 

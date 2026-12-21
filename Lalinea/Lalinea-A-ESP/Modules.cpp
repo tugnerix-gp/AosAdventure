@@ -4,7 +4,7 @@
 EspSoftwareSerial::UART SoftSerial;
 
 Hcom hcom;
-HostCom hostcom(&SoftSerial, &hcom);
+HostComMaster hostcom(&SoftSerial, &hcom);
 AppSettings appset;
 Telnetserver telnet;
 NtpClient ntpclient;

@@ -77,8 +77,8 @@ bool HostComBase::receive()
 {
     int rx_cnt = serial->available();
 
-    // 1. RX-Timeout: Unvollständige Pakete nach 60 ms verwerfen
-    if ((start_found || index_RX > 0) && rx_cnt == 0 && (millis() - last_rx_time > 60)) {
+    // 1. RX-Timeout: Unvollständige Pakete nach 100 ms verwerfen
+    if ((start_found || index_RX > 0) && rx_cnt == 0 && (millis() - last_rx_time > 100)) {
         start_found = false;
         index_RX = 0;
         DEBUGP_LN("HC->E:RX_TIMEOUT");

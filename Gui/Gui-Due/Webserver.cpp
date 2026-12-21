@@ -53,6 +53,8 @@ void Webserver::handleClient()
     EthernetClient client = server.available();
     if (client) {
         DEBUGP_LN("new client");
+        client.setTimeout(400); // Verkürzt readStringUntil() von 1000 ms auf 400 ms!
+        unsigned long clientStartMs = millis();
         String currentLine = "";
         String url = "";
         String ressource = "";
@@ -63,6 +65,10 @@ void Webserver::handleClient()
 
         method = METHOD_ANY;
         while (client.connected()) {
+            if (millis() - clientStartMs > 3000) { // Hartes Limit: max. 3 Sekunden!
+                DEBUGP_LN("HTTP client timeout!");
+                break;
+            }
             if (client.available()) {
                 currentLine = client.readStringUntil('\n');
                 DEBUGP_VAR(currentLine);

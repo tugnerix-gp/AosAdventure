@@ -7,7 +7,7 @@
 #include <Adafruit_NeoPixel.h>
 #elif defined FASTLED
 #include <FastLED.h>
-#include <FastLED_NeoPixel.h>
+#include <FastLed_Nanit_Koval.h>
 #endif
 #include "Task.h"
 #include "Snow.h"

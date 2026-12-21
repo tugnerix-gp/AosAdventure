@@ -6,7 +6,7 @@
 #include "Moduls.h"
 
 /*
- * abort() und exit() sperren Interrupts und verbleiben in einer Endlosschleife 
+ * mos_abort() wird anstatt exit() und abort() verwendet.
  * im Release Code wird durch den WDT ein Reset ausgeführt!
  * im Debug Code muss für einen Reset die reset() funktion aufgerufen werden 
  */
@@ -29,7 +29,8 @@ void Error::fatal(int num)
     // give time to print log
     delay(1000);
     // disable interrupts
-    abort(); // endless looop
+    noInterrupts();
+    mos_abort(); // endless looop
 }
 
 void Error::reset()
@@ -39,13 +40,12 @@ void Error::reset()
     LOGP_LN("RESET");
     // give time to write log
     delay(1000);
-#ifdef DEBUG_VERSION
     // Interrupts disabled
     noInterrupts();
+#ifdef DEBUG_VERSION
     reset_vector();
 #else
-    // Interrupts disabled
-    exit(0);   // endless loop                 
+    mos_abort();   // endless loop                 
 #endif
 }
 

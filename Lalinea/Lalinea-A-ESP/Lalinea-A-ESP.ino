@@ -7,24 +7,26 @@
 #include "ShellCommands.h"
 
 void setup(void) {
-    char stack;
-    delay(1000);    
-    maik_sd.setup(&sdcard, &syslog);
-    maik_net.setup(&network, &mqttclient);
-    maik.setup(&error);
-    panel.setup();
-    panel.stackStart(&stack);
-    Serial.setDebugOutput(false);
-    delay(1000);    
+    digitalWrite(CS_SDCARD, HIGH); // Disable CS, set HIGH before OUTPUT
+    pinMode(CS_SDCARD, OUTPUT);
     Serial.begin(DEBUG_BAUD_RATE);
-    LOGP_LN("\n------------RESET--------------\n");
-
 #ifdef DEBUG_VERSION
 #warning DEBUG Version
+    Serial.setDebugOutput(true);
 #else
 #warning RELEASE Version
+    Serial.setDebugOutput(false);
 #endif
+    delay(1000);
+    yield();
+    
+    LOGP_LN("\n------------RESET--------------\n");
 
+    maik.setup(&error);
+    maik_sd.setup(&sdcard, &syslog);
+    maik_net.setup(&network, &mqttclient);
+    panel.setup();
+    
     SoftSerial.begin(SOFT_BAUD_RATE,
                      EspSoftwareSerial::SWSERIAL_8N1,
                      SOFT_UART_RX, SOFT_UART_TX,
@@ -59,7 +61,8 @@ void setup(void) {
     yield();
     mqttclient.setup();
     if (SYSLOGP_INFO){
-        SYSLOGP("Setup done");
+        SYSLOGP("Setup done: ms = ");
+        SYSLOGP_VAR(millis());
         SYSLOGP_END;
     }
 }
@@ -68,6 +71,8 @@ void loop(void) {
     panel.loop();
     yield(); 
     hostcom.loop();
+    yield(); 
+    hcom.loop();
     yield(); 
     network.loop();
     yield(); 

@@ -26,7 +26,7 @@ void setup() {
     // Open serial communications and wait for port to open:
     Serial.begin(DEBUG_BAUD_RATE);
 
-    LOGP_LN("\n-------RESET-----------\n");
+    LOGP("\n\n---START---\n");
     LOGP_LN(APP_INFO_STR);
     
     Wire.begin();

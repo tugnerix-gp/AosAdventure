@@ -6,6 +6,7 @@
 
 /*
  * abort() und exit() sperren Interrupts und verbleiben in einer Endlosschleife 
+ * abort() und exit() durch mos_abort() ersetzt.
  * im Release Code wird durch den WDT ein Reset ausgeführt!
  * im Debug Code muss für einen Reset die reset() funktion aufgerufen werden 
  */
@@ -39,7 +40,8 @@ void Error::fatal(int num)
     syslog.cleanup();
     panel.ok_on();
     // Interrupts disabled
-    abort(); // endless loop, wdt reset
+    noInterrupts();
+    mos_abort(); // endless loop, wdt reset
 }
 
 /* RELEASE mode: WDT will reset the board
@@ -65,7 +67,8 @@ void Error::reset()
     syslog.cleanup();
     panel.ok_on();
     // Interrupts disabled
-    exit(0);   // endless loop, wdt reset                 
+    noInterrupts();
+    mos_abort(); // endless loop, wdt reset
 #endif
 }
 

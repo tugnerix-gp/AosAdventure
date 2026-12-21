@@ -21,6 +21,7 @@ enum APP_E_NUM {
 #define ERROR_LED_PIN             31
 #define CS_SDCARD                 32
 #define CS_ETHERNET               33
+#define W5500_RST                 34
 
 // A4 und A5 können mit dem IO Shield und UNO nicht verwendet werden,
 // da die Pins für I2C verwendet werden.

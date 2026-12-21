@@ -10,8 +10,10 @@
 void setup() {
     wdt_disable();           // 16-ms-Notfall-Timer vom Reset stoppen
     // Chip Select Signale müssen ganz am Anfang initialisiert werden!  
-    pinMode(CS_ETHERNET, OUTPUT); digitalWrite(CS_ETHERNET, HIGH); // Disable CS
-    pinMode(CS_SDCARD, OUTPUT);  digitalWrite(CS_SDCARD, HIGH); // Disable CS
+    digitalWrite(CS_ETHERNET, HIGH); // Disable CS, HIGH vor OUTPUT
+    pinMode(CS_ETHERNET, OUTPUT);
+    digitalWrite(CS_SDCARD, HIGH); // Disable CS
+    pinMode(CS_SDCARD, OUTPUT);
 #ifdef DEBUG_VERSION
 #warning DEBUG Version (WDT disabled)
 #else
@@ -35,7 +37,7 @@ void setup() {
     // Open serial communications and wait for port to open:
     Serial.begin(DEBUG_BAUD_RATE);
   
-    LOGP_LN("\n----------RESET------------\n");
+    LOGP("\n\n----START----\n");
     
     //analog Input is floating
     randomSeed(analogRead(ANALOG_RANDOM_SEED));

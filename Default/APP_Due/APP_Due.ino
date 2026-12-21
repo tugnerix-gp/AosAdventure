@@ -21,7 +21,17 @@ void watchdogSetup(void) {
 }
 
 void setup() {
-  delay(1000); // wait for stabilaize signals
+  // Chip Select Signale müssen ganz am Anfang initialisiert werden!  
+  digitalWrite(CS_ETHERNET, HIGH); // HIGH vor Output
+  pinMode(CS_ETHERNET, OUTPUT);
+  digitalWrite(CS_SDCARD, HIGH); // HIGH vor Output
+  pinMode(CS_SDCARD, OUTPUT);
+  pinMode(W5500_RST, OUTPUT);
+  digitalWrite(W5500_RST, LOW);  // W5500 hart zurücksetzen
+  delay(200);
+  digitalWrite(W5500_RST, HIGH); // W5500 wieder aktivieren
+  delay(200);                    // Warten, bis der W5500-Quarz stabil schwingt
+
   maik.setup(&error);
   maik_sd.setup(&sdcard, &syslog);
   maik_net.setup(&network, &mqttclient);
@@ -31,12 +41,13 @@ void setup() {
   // Open serial communications and wait for port to open:
   Serial.begin(DEBUG_BAUD_RATE);
 
-  LOGP_LN("\n-----------RESET------------\n");
+  LOGP("\n\n----START-----\n");
 
   // analog Input is floating
   //randomSeed(analogRead(ANALOG_RANDOM_SEED));
   
   sdcard.setup();
+  MOS_WDT_RESET();
   mosrtc.setup();
   syslog.setup();
   if (SYSLOGP_INFO){
@@ -48,6 +59,7 @@ void setup() {
   commands.setup();
   network.setup();
   webserver.setup();
+  MOS_WDT_RESET();
   telnet.setup();
   ntpclient.setup();
   mqttclient.setup();

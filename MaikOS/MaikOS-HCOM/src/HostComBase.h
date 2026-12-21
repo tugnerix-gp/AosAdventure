@@ -6,8 +6,8 @@
 #include "HcomHandler.h"
 
 #define HCOM_START_BYTE   0xA5
-#define HCOM_MAX_PAYLOAD  64
-#define HCOM_BUF_SIZE     (HCOM_MAX_PAYLOAD + 8)
+#define HCOM_MAX_PAYLOAD  63
+#define HCOM_BUF_SIZE     (HCOM_MAX_PAYLOAD + 7)
 
 enum HCOM_MSG_TYPE {
     HCOM_COM  = 1,
@@ -32,13 +32,12 @@ protected:
     bool check_checksum();
     bool receive();
     void retransmit();
-
-public:
-    HostComBase(Stream *serial, HcomHandler *handler, unsigned long interval = 20L);
-    void setup();
-
     bool send_com(uint8_t com);
     bool send_data(uint8_t type, uint8_t *data, uint8_t len);
+
+public:
+    HostComBase(Stream *serial, HcomHandler *handler, unsigned long interval = 10L);
+    void setup();
 };
 
 #endif

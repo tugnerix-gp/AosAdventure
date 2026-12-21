@@ -22,7 +22,6 @@ enum APP_E_NUM {
 
 
 #define TASK_INTERVAL_CONTROL_PANEL (200L) // blink run LED
-#define TASK_INTERVAL_HCOM (200L) // 1 sec, 200 * 5 (HCOM_TOGGLE_RANGE)
 #define TASK_INTERVAL_SONIC (100L) // 0.1 sec
 #define TASK_INTERVAL_MAN_CONTROL (20L) // milli sec
 #define TASK_INTERVAL_LINE_TEST (3000L) // milli sec

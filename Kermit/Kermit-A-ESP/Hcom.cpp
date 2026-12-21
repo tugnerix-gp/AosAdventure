@@ -66,9 +66,13 @@ void Hcom::run()
         }
         start = true;
         break;
-    case HCOM_STATE_GET_SENSOR_INFO:
-        if (hostcom.request_com(HCOM_COM_GET_SENSOR_INFO)){
-            // Request wurde gesendet
+    case HCOM_STATE_GET_SENSOR_INFO: // Start State
+        if (start) last_request_time = millis(); // Merke Start Zeit
+        // 10 Sekunden warten und dann erst Sensor Info abfragen(Reset Zeit vom UNO abwarten):
+        if (millis() - last_request_time > 10000L){
+            if (hostcom.request_com(HCOM_COM_GET_SENSOR_INFO)){
+                // Request wurde gesendet
+            }
         }
         break;
     case HCOM_STATE_GET_RELAY_STATE:

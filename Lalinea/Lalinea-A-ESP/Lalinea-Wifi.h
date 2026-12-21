@@ -15,5 +15,6 @@ enum APP_E_NUM {
 };
 
 
+#define TASK_INTERVAL_HCOM_HOST 200L
 
 #endif // LALINEA_WIFI_H_

@@ -1,10 +1,10 @@
-#define DEBUG 
+//#define DEBUG 
 
+
+#include <Arduino.h>
 #include <IRremote.hpp> // IRremote library
 #include "Application.h"
 #include "Moduls.h"
-
-#include <Arduino.h>
 
 /*
  * Specify which protocol(s) should be used for decoding.

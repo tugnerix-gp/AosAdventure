@@ -23,8 +23,8 @@
 
 Zusätzlich sind noch einige Anwendungsbeispiele enthalten:
 
-1. **Linienfolger-Roboter** (`Lalinea`)
-2. **LED-NeoPixel-Matrix-Display** (`Rudolf`)
+1. **Linienfolger-Roboter** [Lalinea](Lalinea/README.md)
+2. **LED-NeoPixel-Matrix-Display** [Rudolf](Rudolf/README.md)
 3. **Wetterstation** (`Kermit`)
 4. **Zufallszahlengenerator** (`Rant`)
 
@@ -187,6 +187,8 @@ https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectron
 
 ### 5. `SdFat` 2.3.0 Library anpassen
 
+Es wird nur `SDFAT_FILE_TYPE 3` unterstützt.
+
 #### 5.1 Für ESP32: `#define HAS_INCLUDE_FS_H` auskommentieren
 Datei: `~/Arduino/libraries/SdFat/src/SdFat.h`
 ```cpp
@@ -208,6 +210,12 @@ Das ESP8266-Board-Package bringt eine eigene `SdFat`-Version mit. Damit diese (u
    mv ~/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/libraries/ESP8266SdFat/src/SdFat.h \
       ~/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/libraries/ESP8266SdFat/src/ESP8266SdFat.h
    ```
+2. **File Type auf 3 stellen:**
+
+In `~/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/libraries/ESP8266SdFat/src/SdFatConfig.h`
+muss `#define SDFAT_FILE_TYPE 1` in `#define SDFAT_FILE_TYPE 3` abgeändert werden.
+
+
 #### 5.3 Für RP2040: `SdFat.h` umbenennen
 Auch das RP2040-Board-Package bringt eine eigene `SdFat`-Installation mit:
 

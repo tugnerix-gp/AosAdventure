@@ -9,11 +9,7 @@
 #define MOS_ERROR(n)        maik.err->error(n)
 #define MOS_FATAL(n)        maik.err->fatal(n)
 #define MOS_RESET()         maik.err->reset()
-#ifdef DEBUG_VERSION
-    #define MOS_WDT_RESET() ((void)0)
-#else
-    #define MOS_WDT_RESET() maik.err->mos_wdt_reset()
-#endif
+#define MOS_WDT_RESET() maik.err->mos_wdt_reset()  // muss immer definiert sein, ruft für ESP zB yield() auf!
 
 enum SYS_E_NUM {
     E_NUM_OK = E_NUM_SYS,

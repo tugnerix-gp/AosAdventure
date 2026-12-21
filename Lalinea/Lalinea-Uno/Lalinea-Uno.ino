@@ -7,24 +7,23 @@
 
 
 void setup() {
+  wdt_disable();  
+#ifdef DEBUG_VERSION
+#warning DEBUG Version
+#else
+#warning RELEASE Version
+  // Bootloader muss bei manchen Boards geflashed werden!
+  // Bootloader muss den WDT ausschalten,
+  // sonst belibt der WDT bei einem Reset haengen!
+  wdt_enable(WDTO_8S);
+#endif
+
   maik.setup(&error);		
   panel.setup();
 
   Serial.begin(DEBUG_BAUD_RATE);
   LOGP_LN("-----------RESET--------------");
   LOGP_LN(APP_INFO_STR);
-
-#ifdef DEBUG_VERSION
-#warning DEBUG Version
-  LOGP_LN("WDT disable");
-#else
-#warning RELEASE Version
-  LOGP_LN("WDT enable");
-  // Bootloader muss bei manchen Boards geflashed werden!
-  // Bootloader muss den WDT ausschalten,
-  // sonst belibt der WDT bei einem Reset haengen!
-  wdt_enable(WDTO_8S);
-#endif
 	
   // analog Input is floating
   //randomSeed(815);
@@ -32,7 +31,6 @@ void setup() {
   settings.setup();
   receiver.setup();
   sonic.setup();
-
   LOGP_LN("Setup done");
 }
 

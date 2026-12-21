@@ -16,18 +16,21 @@
 #include "Modules.h"
 
 void setup(void) {
-    pinMode(CS_SDCARD, OUTPUT);  digitalWrite(CS_SDCARD, HIGH); // Disable CS
+    digitalWrite(CS_SDCARD, HIGH); // Disable CS, set HIGH before OUTPUT
+    pinMode(CS_SDCARD, OUTPUT);
     Serial.begin(DEBUG_BAUD_RATE);
 #ifdef DEBUG_VERSION
 #warning DEBUG Version
     Serial.setDebugOutput(true);
-    delay(3000); // wait for serial output completly
 #else
 #warning RELEASE Version
     Serial.setDebugOutput(false);
 #endif
+    // Delay wird für Debug und Release benötigt.
+    delay(1000); // wait for serial output completly
+    yield();
 
-    LOGP_LN("\n-------------RESET----------------\n");
+    LOGP("\n\n----START----\n");
 
     maik.setup(&error);
     maik_sd.setup(&sdcard, &syslog);

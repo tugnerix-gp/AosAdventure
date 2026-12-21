@@ -61,15 +61,13 @@ void Error::reset()
     }
     // give time to write log
     delay(1000);
-#ifdef DEBUG_VERSION
     // Interrupts disabled
     noInterrupts();
+#ifdef DEBUG_VERSION
     reset_vector(); // reset function
 #else
     // close sd card file!
     syslog.cleanup();
-    // Interrupts disabled
-    noInterrupts();
     mos_abort();   // endless loop, wdt reset                 
 #endif
 }

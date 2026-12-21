@@ -6,7 +6,7 @@
 #include <StreamString.h>
 #include <Flags.h>
 #include "Modules.h"
-#include "HostCom.h"
+#include "Hcom.h"
 #include "Network.h"
 
 
@@ -205,11 +205,11 @@ static void handleInfo()
             String value = server.arg(i);
             if (param.compareTo(F("start")) == 0) {
                 if (value.compareTo(F("click")) == 0) {
-                    hostcom.send_com(HCOM_COM_START_LFR);
+                    hcom.push_event(HCOM_EV_START_LFR);
                 }
             } else if (param.compareTo(F("stop")) == 0) {
                 if (value.compareTo(F("click")) == 0) {
-                    hostcom.send_com(HCOM_COM_STOP_LFR);
+                    hcom.push_event(HCOM_EV_STOP_LFR);
                 }
             } else DEBUGP_LN("inval param!");
         }
@@ -230,47 +230,47 @@ static void handleManual()
             String value = server.arg(i);
             if (param.compareTo(F("start_man")) == 0) {
                 if (value.compareTo(F("click")) == 0) {
-                    hostcom.send_com(HCOM_COM_START_MAN);
+                    hcom.push_event(HCOM_EV_START_MAN);
                 }
             } else if (param.compareTo(F("stop_man")) == 0) {
                 if (value.compareTo(F("click")) == 0) {
-                    hostcom.send_com(HCOM_COM_STOP_MAN);
+                    hcom.push_event(HCOM_EV_STOP_MAN);
                 }
             } else if (param.compareTo(F("forward")) == 0) {
                 if (value.compareTo(F("click")) == 0) {
-                    hostcom.send_com(HCOM_COM_FORWARD);
+                    hcom.push_event(HCOM_EV_FORWARD);
                 }
             } else if (param.compareTo(F("backward")) == 0) {
                 if (value.compareTo(F("click")) == 0) {
-                    hostcom.send_com(HCOM_COM_BACKWARD);
+                    hcom.push_event(HCOM_EV_BACKWARD);
                 }
             } else if (param.compareTo(F("left")) == 0) {
                 if (value.compareTo(F("click")) == 0) {
-                    hostcom.send_com(HCOM_COM_LEFT);
+                    hcom.push_event(HCOM_EV_LEFT);
                 }
             } else if (param.compareTo(F("right")) == 0) {
                 if (value.compareTo(F("click")) == 0) {
-                    hostcom.send_com(HCOM_COM_RIGHT);
+                    hcom.push_event(HCOM_EV_RIGHT);
                 }
             } else if (param.compareTo(F("stop")) == 0) {
                 if (value.compareTo(F("click")) == 0) {
-                    hostcom.send_com(HCOM_COM_STOP);
+                    hcom.push_event(HCOM_EV_STOP);
                 }
             } else if (param.compareTo(F("forward_left")) == 0) {
                 if (value.compareTo(F("click")) == 0) {
-                    hostcom.send_com(HCOM_COM_FORWARD_LEFT);
+                    hcom.push_event(HCOM_EV_FORWARD_LEFT);
                 }
             } else if (param.compareTo(F("forward_right")) == 0) {
                 if (value.compareTo(F("click")) == 0) {
-                    hostcom.send_com(HCOM_COM_FORWARD_RIGHT);
+                    hcom.push_event(HCOM_EV_FORWARD_RIGHT);
                 }
             } else if (param.compareTo(F("backward_left")) == 0) {
                 if (value.compareTo(F("click")) == 0) {
-                    hostcom.send_com(HCOM_COM_BACKWARD_LEFT);
+                    hcom.push_event(HCOM_EV_BACKWARD_LEFT);
                 }
             } else if (param.compareTo(F("backward_right")) == 0) {
                 if (value.compareTo(F("click")) == 0) {
-                    hostcom.send_com(HCOM_COM_BACKWARD_RIGHT);
+                    hcom.push_event(HCOM_EV_BACKWARD_RIGHT);
                 }
             } else DEBUGP_LN("inval param!");
         }
@@ -303,15 +303,15 @@ static void handleLFR()
                 appset.lfr.Kd = value.toInt();
             } else if (param.compareTo(F("get")) == 0) {
                 if (value.compareTo(F("all")) == 0) {
-                    hostcom.send_com(HCOM_COM_GET_SETTINGS);
+                    hcom.push_event(HCOM_EV_GET_LFR_SETTINGS);
                 }
             } else if (param.compareTo(F("put")) == 0) {
                 if (value.compareTo(F("all")) == 0) {
-                    hcom.put_lfr_settings();
+                    hcom.push_event(HCOM_EV_PUT_LFR_SETTINGS);
                 }
             } else if (param.compareTo(F("save")) == 0) {
                 if (value.compareTo(F("all")) == 0) {
-                    hostcom.send_com(HCOM_COM_SAVE_SETTINGS);
+                    hcom.push_event(HCOM_EV_SAVE_LFR_SETTINGS);
                 }
             } else DEBUGP_LN("inval param!");
         }
@@ -381,10 +381,7 @@ static void handleSystem()
             } else if (param.compareTo(F("eeprom")) == 0) {
                 if (value.compareTo(F("clear")) == 0) {
                     settings.eeprom_clear();
-                    for(int i = 0; i < 5; ++i){
-                        if (hostcom.send_com(HCOM_COM_EEPROM_CLEAR)) break;
-                        delay(100);
-                    }
+                    hcom.push_event(HCOM_EV_EEPROM_CLEAR);
                 }
             } else if (param.compareTo(F("sd")) == 0) {
                 if (value.compareTo(F("info")) == 0) {
@@ -412,7 +409,7 @@ static void handleSystem()
         webserv.print_date(client, buf);
         strftime(buf, sizeof(buf), TIME_PATTERN_WEB, &tm);
         webserv.print_time(client, buf);
-        webserv.print_mem_info(client, panel.stackSize(), panel.freeHeapSize());
+        webserv.print_mem_info(client, panel.freeStack(), panel.freeHeap());
         webserv.print_syslog_level(client, appset.syslog_level);
         webserv.print_save_settings(client);
         webserv.print_reset(client);
@@ -437,11 +434,10 @@ static void handleSystem()
     }
     server.send(200, "text/html", client.c_str());
     if (SystemReset){
-        for(int i = 0; i < 5; ++i){
-            if (hostcom.send_com(HCOM_COM_RESET)) break;
-            delay(100);
+        if (!hcom.push_event(HCOM_EV_RESET)){
+            // reset without reseting the sensor board
+            error.reset();
         }
-        error.reset();
     }
 }
 
