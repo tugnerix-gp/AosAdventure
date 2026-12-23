@@ -7,9 +7,11 @@
 #include "Syslog.h"
 
 /*
- * abort() und exit() sperren Interrupts und verbleiben in einer Endlosschleife 
- * im Release Code wird durch den WDT ein Reset ausgeführt!
- * im Debug Code muss für einen Reset die reset() funktion aufgerufen werden 
+ * mos_abort() vom ErrorHandler.h bleibt in einer Endlosschleife.
+ * Die Interrupts werden nicht gesperrt.
+ * (abort() und exit(0) sollten nicht verwendet werden.
+ * in Release Version wird durch den WDT ein Reset ausgeführt!
+ * in Debug Version ist kein WDT aktiv und es wird an den reset_vector gesprungen.  
  */
 
 
@@ -22,6 +24,7 @@ Error::error(int num)
 {
     panel.error_on();
     if (SYSLOGP_ERROR){
+        SYSLOGP("num = ");
         SYSLOGP_VAR(num);
         SYSLOGP_END;
     }
@@ -36,6 +39,7 @@ void Error::fatal(int num)
     panel.error_on();
     MOS_WDT_RESET();
     if (SYSLOGP_FATAL){
+        SYSLOGP("num = ");
         SYSLOGP_VAR(num);
         SYSLOGP_END;
     }
@@ -45,7 +49,8 @@ void Error::fatal(int num)
     syslog.cleanup();
     panel.ok_on();
     // Interrupts disabled
-    abort(); // endless loop, wdt reset
+    noInterrupts();
+    mos_abort(); // endless loop, wdt reset
 }
 
 /* RELEASE mode: WDT will reset the board
@@ -71,7 +76,8 @@ void Error::reset()
     syslog.cleanup();
     panel.ok_on();
     // Interrupts disabled
-    exit(0);   // endless loop, wdt reset                 
+    noInterrupts();
+    mos_abort();   // endless loop, wdt reset                 
 #endif
 }
 

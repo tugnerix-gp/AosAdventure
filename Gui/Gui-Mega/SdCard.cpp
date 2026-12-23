@@ -19,14 +19,14 @@ void SDCard::pinConfig()
     DEBUGP("SD chip select pin is: ");
     DEBUGP_VAR_LN(config.csPin);
 
-    pinMode(SD_CS_PIN, OUTPUT);
     digitalWrite(SD_CS_PIN, HIGH);
+    pinMode(SD_CS_PIN, OUTPUT);
 
     DEBUGP("Disabling SPI device on pin ");
     DEBUGP_VAR_LN(DISABLE_CS_PIN);
     
-    pinMode(DISABLE_CS_PIN, OUTPUT);
     digitalWrite(DISABLE_CS_PIN, HIGH);
+    pinMode(DISABLE_CS_PIN, OUTPUT);
 }
 
 

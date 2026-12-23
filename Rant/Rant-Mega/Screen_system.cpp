@@ -81,7 +81,7 @@ void ScreenSystem::draw()
     l_version.draw();
     l_built.draw();
     l_board.draw();
-    l_mem.set_text(String(panel.freeRam())+F(" bytes free"));
+    l_mem.set_text(String(panel.freeStack())+F(" bytes free"));
     l_mem.draw();
     l_loglevel.draw();
     l_ll_value.set_text(String(settings.app.syslog_level));

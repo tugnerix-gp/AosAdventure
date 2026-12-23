@@ -25,8 +25,8 @@ Zusätzlich sind noch einige Anwendungsbeispiele enthalten:
 
 1. **Linienfolger-Roboter** [Lalinea](Lalinea/README.md)
 2. **LED-NeoPixel-Matrix-Display** [Rudolf](Rudolf/README.md)
-3. **Wetterstation** (`Kermit`)
-4. **Zufallszahlengenerator** (`Rant`)
+3. **Wetterstation** [Kermit](Kermit/README.md)
+4. **Zufallszahlengenerator** [Rant](Rant/Rant-Mega/README.md)
 
 ---
 

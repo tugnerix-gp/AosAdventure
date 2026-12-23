@@ -95,7 +95,7 @@ struct __freelist {
 };
 extern struct __freelist *__flp;
 
-// Gesamter freier Heap inklusive fragmentierter Lücken
+// freier Heap: nur fragmentierte Lücken
 
 int ControlPanel::freeHeap() {
   int free_list_size = 0;

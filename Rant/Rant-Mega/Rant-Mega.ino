@@ -21,33 +21,41 @@
 
 
 void setup() {
-  delay(1000); // wait for stabilaize signals
+    wdt_disable();           // 16-ms-Notfall-Timer vom Reset stoppen
+    // Chip Select Signale müssen ganz am Anfang initialisiert werden!  
+    digitalWrite(CS_ETHERNET, HIGH); // Disable CS, HIGH vor OUTPUT
+    pinMode(CS_ETHERNET, OUTPUT);
+    digitalWrite(CS_SDCARD, HIGH); // Disable CS
+    pinMode(CS_SDCARD, OUTPUT);
+#ifdef DEBUG_VERSION
+#warning DEBUG Version (WDT disabled)
+#else
+#warning RELEASE Version (WDT enabled: 8s)
+    // Bootloader muss bei manchen Boards geflashed werden!
+    // Bootloader muss den WDT ausschalten,
+    // sonst bleibt der WDT bei einem Reset haengen!
+    wdt_enable(WDTO_8S);
+#endif
+    pinMode(W5500_RST, OUTPUT);
+    pinMode(TFT_RST, OUTPUT);
+    digitalWrite(W5500_RST, LOW);  // W5500 hart zurücksetzen
+    digitalWrite(TFT_RST, LOW);    // TFT Display hart zurücksetzen
+    delay(200);
+    digitalWrite(W5500_RST, HIGH); // W5500 wieder aktivieren
+    digitalWrite(TFT_RST, HIGH);   // TFT Display wieder aktivieren
+    delay(200);                    // Warten, bis der W5500-Quarz stabil schwingt
+
   maik.setup(&error);
+  MOS_WDT_RESET();
   maik_sd.setup(&sdcard, &syslog);
   maik_net.setup(&network, &mqttclient);
   panel.setup();
 
   // Open serial communications and wait for port to open:
   Serial.begin(DEBUG_BAUD_RATE);
-  while (!Serial) {
-    ; // wait for serial port to connect. Needed for native USB port only
-  }
 
-  LOGP_LN("\n-------RESET----------\n");
-
-#ifdef DEBUG_VERSION
-#warning DEBUG Version  
-  LOGP_LN("WDT disable");
-  wdt_disable();
-#else
-#warning RELEASE Version  
-  LOGP_LN("WDT enable");
-  // Bootloader muss bei manchen Boards geflashed werden!
-  // Bootloader muss den WDT ausschalten,
-  // sonst belibt der WDT bei einem Reset haengen!
-  wdt_enable(WDTO_8S);
-#endif
-  
+  LOGP("\n\n---START---\n");
+ 
   sdcard.setup();
   mosrtc.setup();
   syslog.setup();
@@ -62,6 +70,7 @@ void setup() {
   mgui.set_screen(&screen_home);
   network.setup();
   webserver.setup();
+  MOS_WDT_RESET();
   telnet.setup();
   ntpclient.setup();
   mqttclient.setup();

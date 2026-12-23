@@ -37,7 +37,6 @@ void Error::fatal(int num)
     delay(1000);
 #ifdef DEBUG_VERSION
     // Interrupts nicht sperren damit Software WDT einen Stack Trace auslösen kann.
-    //noInterrupts();
     for(;;);                // wdt führt reset durch
 #else
     // close cd card file

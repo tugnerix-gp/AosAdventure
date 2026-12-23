@@ -4,7 +4,7 @@
 #include <MOS_SDCard.h>
 #include "Application.h"
 
-#define SPI_CLOCK SD_SCK_MHZ(8)
+#define SPI_CLOCK SD_SCK_MHZ(8)  // 8MHz Standard, 2MHz fuer lange Jumperwire Verbindung
 //#define SPI_CLOCK SD_SCK_MHZ(16)
 
 #define DISABLE_CS_PIN CS_ETHERNET

@@ -14,7 +14,9 @@
 
 Error error;
 
+#ifdef DEBUG_VERSION
 static void (*reset_vector)(void) = 0;    // declare reset fuction at address 0
+#endif
 
 
 void
@@ -53,13 +55,11 @@ void Error::reset()
     LOGP_LN("RESET");
     // give time to write log
     delay(1000);
-#ifdef DEBUG_VERSION
     // Interrupts disabled
     noInterrupts();
+#ifdef DEBUG_VERSION
     reset_vector();
 #else
-    // Interrupts disabled
-    noInterrupts();
     mos_abort();   // endless loop, wdt reset                 
 #endif
 }
