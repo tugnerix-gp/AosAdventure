@@ -7,30 +7,50 @@
 #include "SdCard.h"
 
 void setup() {
-    delay(1000); // wait for stabilaized signals
+    // WDT ist immer deaktiviert !
+    // Disable CS
+    digitalWrite(CS_SDCARD, HIGH);
+    pinMode(CS_SDCARD, OUTPUT);
+#ifdef DEBUG_VERSION
+#warning DEBUG Version
+#else
+#warning RELEASE Version
+    LOGP_LN("WDT enable");
+    WDT.begin(5592); // max value = 5592: zu kurz! Programm resetiert! TODO
+#endif
+
+#if 0 // nicht notwendig, MCUFRIEND_kbv resetiert das TFT Display
+      // 2. Harter, langer Reset-Puls auf A4(LCD_RST) für TFT Display
+    digitalWrite(LCD_RST, HIGH);
+    pinMode(LCD_RST, OUTPUT);
+    delay(20);
+    digitalWrite(LCD_RST, LOW);
+    delay(200);   // Deutlich länger als die 1-2ms der MCUFRIEND_kbv Library
+    digitalWrite(LCD_RST, HIGH);
+    delay(200);  // Warte
+#endif
+    
     maik.setup(&error);
+    MOS_WDT_RESET();
     maik_sd.setup(&sdcard, &syslog);
     maik_net.setup(&network, &mqttclient);
     panel.setup();
 
     // Open serial communications and wait for port to open:
     Serial.begin(DEBUG_BAUD_RATE);
-    while (!Serial) {
+#ifdef DEBUG_VERSION
+    unsigned long start = millis();
+    while (!Serial && (millis() - start < 2000)) {
         ; // wait for serial port to connect. Needed for native USB port only
     }
-
-    LOGP_LN("\n-----------RESET-----------\n");
-
-#ifdef DEBUG_VERSION
-#warning DEBUG Version
-    LOGP_LN("WDT disable");
-#else
-#warning RELEASE Version
-    LOGP_LN("WDT enable");
-    //WDT.begin(5592); // max value = 5592: zu kurz! Programm resetiert! TODO
 #endif
+    MOS_WDT_RESET();
+
+    LOGP("\n\n---START---\n");
+
     //randomSeed(815);
     sdcard.setup();
+    MOS_WDT_RESET();
     mosrtc.setup();
     syslog.setup();
     if (SYSLOGP_INFO){
@@ -44,6 +64,7 @@ void setup() {
     mgui.set_screen(&screen_home);
     network.setup();
     webserver.setup();
+    MOS_WDT_RESET();
     telnet.setup();
     ntpclient.setup();
     mqttclient.setup();
@@ -58,9 +79,12 @@ void loop() {
     panel.loop();
     network.loop();
     webserver.loop();
+    MOS_WDT_RESET();
     telnet.loop();
     ntpclient.loop();
     mqttclient.loop();
+    MOS_WDT_RESET();
     mshell.loop();
+    MOS_WDT_RESET();
     mgui.loop();
 }

@@ -57,17 +57,14 @@ void Error::reset()
     }
     // give time to write log
     delay(1000);
-#ifdef DEBUG_VERSION
-    panel.ok_on();
-    // Interrupts disabled
-    noInterrupts();
-    rstc_start_software_reset(RSTC);
-#else
     // close sd card file!
     syslog.cleanup();
     panel.ok_on();
     // Interrupts disabled
     noInterrupts();
+#ifdef DEBUG_VERSION
+    rstc_start_software_reset(RSTC);
+#else
     mos_abort(); // endless loop, wdt reset
 #endif
 }

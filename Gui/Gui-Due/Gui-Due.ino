@@ -43,7 +43,7 @@ void setup() {
   // Open serial communications and wait for port to open:
   Serial.begin(DEBUG_BAUD_RATE);
 
-  LOGP_LN("\n-----------RESET------------\n");
+  LOGP("\n\n---START---\n");
 
   // analog Input is floating
   //randomSeed(analogRead(ANALOG_RANDOM_SEED));

@@ -17,7 +17,8 @@ enum APP_E_NUM {
 };
 
 #define CS_SDCARD              10
-//#define RUN_LED_PIN            LED_BUILTIN    // 13
+//#define RUN_LED_PIN            LED_BUILTIN    // 13, gelegt durch SPI
+#define LCD_RST                A4
 #define RUN_LED_PIN            A5
 
 

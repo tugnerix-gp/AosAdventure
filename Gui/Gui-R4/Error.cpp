@@ -27,9 +27,10 @@ void Error::fatal(int num)
     LOGP("PANIK ");
     LOGP_VAR_LN(num);
     // give time to write log
-    delay(3000);
+    delay(1000);
     // Interrupts disabled
-    abort(); // endless looop
+    noInterrupts(); // Alle maskierbaren Interrupts sperren
+    mos_abort(); // endless looop
 }
 
 /* RELEASE mode: WDT will reset the board
@@ -38,17 +39,17 @@ void Error::fatal(int num)
 void Error::reset()
 {
     MOS_WDT_RESET();
-#ifdef DEBUG_VERSION
-    LOGP_LN("do RESET");
+    LOGP_LN("RESET");
     // give time to write log
-    delay(3000);
+    delay(1000);
     // Interrupts disabled
+    noInterrupts(); // Alle maskierbaren Interrupts sperren
+    // close sd card file!
+    syslog.cleanup();
+#ifdef DEBUG_VERSION
     NVIC_SystemReset();
 #else
-    // give time to write log
-    delay(3000);
-    // Interrupts disabled
-    exit(0);   // endless loop                 
+    mos_abort();   // endless loop                 
 #endif
 }
 

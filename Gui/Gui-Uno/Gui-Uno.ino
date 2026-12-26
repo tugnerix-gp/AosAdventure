@@ -15,29 +15,24 @@
 #include "Modules.h"
 
 void setup(void) {
-    delay(100); // wait for stabilaize signals
-    maik.setup(&error);
-
-    // Open serial communications and wait for port to open:
-    Serial.begin(DEBUG_BAUD_RATE);
-    while (!Serial) {
-        ; // wait for serial port to connect. Needed for native USB port only
-    }
-
-    LOGP_LN("\n--------RESET------------\n");
-    LOGP_LN(APP_INFO_STR);
-
+    wdt_disable();
 #ifdef DEBUG_VERSION
 #warning DEBUG Version
-    LOGP_LN("WDT disable");
 #else
 #warning RELEASE Version
-    LOGP_LN("WDT enable");
     // Bootloader muss bei manchen Boards geflashed werden!
     // Bootloader muss den WDT ausschalten,
     // sonst belibt der WDT bei einem Reset haengen!
     wdt_enable(WDTO_8S);
 #endif
+    delay(100); // wait for stabilize signals
+    maik.setup(&error);
+
+    // Open serial communications and wait for port to open:
+    Serial.begin(DEBUG_BAUD_RATE);
+
+    LOGP("\n\n---START---\n");
+    LOGP_LN(APP_INFO_STR);
     
     mgui.setup();
     mgui.set_screen(&screen_home);

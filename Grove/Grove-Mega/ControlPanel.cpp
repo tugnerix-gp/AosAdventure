@@ -117,7 +117,10 @@ struct __freelist {
 };
 extern struct __freelist *__flp;
 
-// Gesamter freier Heap inklusive fragmentierter Lücken
+// nur die fragmentierten Lücken,
+// der gesamte freie Heap ist dann freeStack() + freeHeap()
+// da der Heap sich den Speicher aber mit den Stack teilt kann man das so nicht sagen
+// je mehr der Heap wächst umso kleiner wird der Stack
 
 int ControlPanel::freeHeap() {
   int free_list_size = 0;

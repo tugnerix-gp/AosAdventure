@@ -32,8 +32,11 @@ void ControlPanel::run()
 #endif
 }
 
+extern "C" char* sbrk(int incr);
+
 // gibt den freien Speicherbereich zwischen Stack und Heap zurück!
 int ControlPanel::freeRam()
 {
-    return 0;
+    char top; // Aktuelle Adresse auf dem Stack
+    return &top - reinterpret_cast<char*>(sbrk(0));
 }

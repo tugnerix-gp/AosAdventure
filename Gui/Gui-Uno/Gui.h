@@ -16,5 +16,6 @@ enum APP_E_NUM {
 
 
 #define RUN_LED_PIN           LED_BUILTIN    // 13
+#define LCD_RST               A4
 
 #endif                          // GUI_H_

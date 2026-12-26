@@ -34,7 +34,8 @@ void Error::fatal(int num)
     // give time to write log
     delay(1000);
     // Interrupts disabled
-    abort(); // endless looop
+    noInterrupts();
+    mos_abort(); // endless looop
 }
 
 /* RELEASE mode: WDT will reset the board
@@ -46,13 +47,13 @@ void Error::reset()
     LOGP_LN("RESET");
     // give time to write log
     delay(1000);
-#ifdef DEBUG_VERSION
     // Interrupts disabled
     noInterrupts();
+#ifdef DEBUG_VERSION
     reset_vector();
 #else
     // Interrupts disabled
-    exit(0);   // endless loop                 
+    mos_abort();   // endless loop                 
 #endif
 }
 
